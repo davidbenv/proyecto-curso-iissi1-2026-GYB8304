@@ -27,7 +27,7 @@ Ningún término no trivial.
 - **Reserva Online de Entradas:**
   - La plataforma debe ofrecer una interfaz interactiva que permita al cliente seleccionar sus asientos, calculando             automáticamente el precio total de la reserva.
 
-- **Gestión del Catálogo y Ficha Artística:**
+- **Gestión del Catálogo:**
   - Como **administrador** quiero actualizar el catálogo de películas, almacenando la sinopsis, género de la película,          clasificación por edad, duración y la participación de los artistas.
 
 - **Gestión de Valoración:**
@@ -48,154 +48,141 @@ Ningún término no trivial.
 
 ### 4.1. Requisitos funcionales
 
-#### R.F.001. Crear sesiones
-Como administrador quiero crear las distintas sesiones que tendrán lugar cada día para que los espectadores puedan consultarlas y hacer una reserva.
+#### RF-001 Consultar cartelera, sesiones y butacas libres
 
-**Pruebas de aceptación:**
-- Se muestran fecha, sala, precio y número de butacas disponibles de cada sesión.
-- Solo se listan sesiones futuras.
-- Se muestran fila y número de las butacas.
+- **Como:** Espectador
+- **Quiero:** Ver las sesiones futuras de una película con su fecha, sala, precio y número de butacas disponibles, y la fila y número de las butacas libres de cada una
+- **Para:** Elegir cuándo ir y dónde sentarme
 
-#### R.F.002. Consultar sesiones
-Como espectador quiero ver las sesiones disponibles para saber cuándo puedo ir a ver una película.
+#### RF-002 Reservar butacas
 
-#### R.F.003. Actualizar sesiones
-Como administrador quiero modificar los datos de las sesiones ya creadas para poder cambiar su información.
+- **Como:** Espectador
+- **Quiero:** Seleccionar una o varias butacas de una sesión y reservarlas, obteniendo un código de reserva y el precio total
+- **Para:** Asegurar mi asiento
 
-#### R.F.004. Cancelar sesiones
-Como administrador quiero poder cancelar las sesiones para poder cambiar la fecha de la misma o poder cancelarla ante casos de emergencia.
+#### RF-003 Cancelar reserva
 
-#### R.F.005.
+- **Como:** Espectador
+- **Quiero:** Cancelar una reserva Pendiente o Pagada
+- **Para:** Liberar las butacas
 
-#### R.F.01. Consultar sesiones y butacas disponibles
-**Historia de usuario:** Como espectador quiero ver las sesiones de una película y las butacas libres de cada una para elegir cuándo ir y dónde sentarme.
+#### RF-004 Pagar reserva
 
-#### R.F.02. Reservar butacas
-**Historia de usuario:** Como espectador quiero seleccionar una o varias butacas de una sesión y reservarlas para asegurar mi asiento.
+- **Como:** Espectador
+- **Quiero:** Pagar una reserva Pendiente
+- **Para:** Confirmar mis entradas
 
-**Prueba de aceptación:**
-- Se genera un código de reserva único, la fecha de compra y el estado Pendiente.
-- Se rechaza una butaca ya reservada para esa sesión.
-- Se rechaza una butaca que no pertenece a la sala de la sesión.
-- Se rechaza una reserva sin ninguna butaca.
-- Con 3 butacas o menos no se aplica descuento.
-- Se debe aplicar la regla de negocio R.N.04.
+#### RF-005 Valorar película
 
-#### R.F.03. Cancelar reserva
-**Historia de usuario:** Como espectador quiero cancelar una reserva para liberar las butacas.
+- **Como:** Espectador
+- **Quiero:** Puntuar de 0 a 5 y comentar una película
+- **Para:** Compartir mi opinión y que se actualice su nota media
 
-**Prueba de aceptación:**
-- Con 2 horas o más de antelación respecto al inicio de la sesión, la reserva pasa a Cancelada y sus butacas vuelven a estar libres.
-- Con exactamente 2 horas de antelación, la cancelación se permite.
-- Con menos de 2 horas de antelación, la cancelación se rechaza indicando el motivo.
-- Se pueden cancelar reservas Pendientes y Pagadas.
-- No se puede cancelar una reserva que ya figure como Cancelada.
-- Se debe aplicar la regla de negocio R.N.03.
+#### RF-006 Gestionar sesiones
 
-#### R.F.04. Pagar reserva
-**Historia de usuario:** Como espectador quiero pagar una reserva pendiente para confirmar mis entradas.
+- **Como:** Administrador del cine
+- **Quiero:** Programar, modificar y eliminar sesiones asignando película, sala, fecha y precio
+- **Para:** Ofrecerlas a los espectadores
 
-**Prueba de aceptación:**
-- La reserva pasa de Pendiente a Pagada.
-- Se rechaza el pago de una reserva que ya figure como Pagada o Cancelada.
+#### RF-007 Gestionar catálogo de películas
 
-#### R.F.05. Valorar película
-**Historia de usuario:** Como espectador quiero puntuar y comentar una película para compartir mi opinión y que se actualice su nota media.
+- **Como:** Administrador del cine
+- **Quiero:** Dar de alta y actualizar películas, géneros y artistas
+- **Para:** Mantener la cartelera al día
 
-**Prueba de aceptación:**
-- Se almacena la puntuación (entero de 0 a 5) y un comentario opcional.
-- Se rechaza la valoración si el espectador ya ha valorado esa misma película.
-- Tras guardar la valoración, se recalcula la nota media de la película.
+#### RF-008 Consultar historial de reservas
 
-#### R.F.06. Gestionar sesiones
-**Historia de usuario:** Como administrador quiero programar sesiones asignando película, sala, fecha y precio para ofrecerlas a los espectadores.
-
-**Prueba de aceptación:**
-- La película y la sala asignadas deben existir.
-- Se rechaza una sesión que coincida en el tiempo con otra de la misma sala (R.N.01).
-- Se permiten hasta 4 sesiones de la misma película en el mismo día; la quinta se rechaza (R.N.02).
-- Al modificar la fecha u hora de una sesión se vuelven a comprobar ambas condiciones.
-- No se puede modificar ni eliminar una sesión que tenga reservas Pendientes o Pagadas.
-- Se deben aplicar las reglas de negocio R.N.01 y R.N.02.
+- **Como:** Espectador
+- **Quiero:** Consultar mis reservas con su estado, número de butacas y precio total
+- **Para:** Llevar el control de mis compras
 
 ### 4.1.1. Requisitos de información
 
-#### R.I.01. Información de usuarios
-**Historia de usuario:** Como administrador quiero que el sistema almacene los datos de los usuarios para identificarlos y gestionar su acceso.
+#### RI-001 Información sobre los usuarios
 
-**Prueba de aceptación:**
-- Se almacenan email, contraseña, nombre, apellido y fecha de nacimiento, todos obligatorios.
-- El email es único.
-- Cada usuario es espectador o administrador.
+- **Como:** Administrador del cine
+- **Quiero:** Disponer de la información correspondiente a los usuarios: email (único), contraseña, nombre, apellido y fecha de nacimiento, todos obligatorios. Cada usuario es espectador o administrador
+- **Para:** Identificar a los usuarios y gestionar su acceso
 
-#### R.I.02. Información de películas
-**Historia de usuario:** Como administrador quiero que el sistema almacene los datos de las películas para publicarlas en la cartelera.
+#### RI-002 Información sobre las películas
 
-**Prueba de aceptación:**
-- Se almacenan título, argumento, duración (minutos, mayor que 0), clasificación de edad y géneros.
-- Cada película tiene al menos un género.
-- Los géneros se toman de una lista cerrada: Acción, Comedia, Drama, Ciencia ficción, Terror, Animación.
-- La nota media no se almacena: se calcula como la media de las puntuaciones recibidas, o nula si no hay ninguna.
+- **Como:** Administrador del cine
+- **Quiero:** Disponer de la información correspondiente a las películas: título, argumento, duración (en minutos, mayor que 0), clasificación por edad y géneros. Cada película tiene al menos un género, tomado de una lista cerrada: Acción, Comedia, Drama, Ciencia ficción, Terror, Animación. La nota media no se almacena: se calcula como la media de las puntuaciones recibidas, o nula si no hay ninguna
+- **Para:** Publicar las películas en la cartelera
 
-#### R.I.03. Información de artistas
-**Historia de usuario:** Como administrador quiero que el sistema almacene la participación de los artistas en la película.
+#### RI-003 Información sobre los artistas
 
-**Prueba de aceptación:**
-- Se almacenan nombre, apellido y nacionalidad.
-- Cada película tiene al menos una participación de un artista; un artista puede participar en varias películas.
+- **Como:** Administrador del cine
+- **Quiero:** Disponer de la información correspondiente a los artistas: nombre, apellido y nacionalidad. Cada película tiene al menos una participación de un artista, y un artista puede participar en varias películas
+- **Para:** Conocer la participación de los artistas en las películas
 
-#### R.I.04. Información de salas
-**Historia de usuario:** Como administrador quiero que el sistema almacene las salas para programar sesiones en ellas.
+#### RI-004 Información sobre las salas
 
-**Prueba de aceptación:**
-- Se almacenan número, capacidad (mayor que 0) y tipo de pantalla.
-- Cada sala contiene al menos una butaca.
+- **Como:** Administrador del cine
+- **Quiero:** Disponer de la información correspondiente a las salas: número (único), capacidad (mayor que 0) y tipo de pantalla. Cada sala contiene al menos una butaca
+- **Para:** Programar sesiones en ellas
 
-#### R.I.05. Información de butacas
-**Historia de usuario:** Como administrador quiero que el sistema almacene las butacas de cada sala para poder reservarlas.
+#### RI-005 Información sobre las butacas
 
-**Prueba de aceptación:**
-- Cada butaca pertenece a una única sala y no se repite la pareja de fila y número dentro de ella.
+- **Como:** Administrador del cine
+- **Quiero:** Disponer de la información correspondiente a las butacas de cada sala: fila y número. Cada butaca pertenece a una única sala y no se repite la pareja de fila y número dentro de ella
+- **Para:** Poder reservarlas
 
-#### R.I.06. Información de sesiones
-**Historia de usuario:** Como administrador quiero que el sistema almacene las sesiones para ofrecer proyecciones concretas.
+#### RI-006 Información sobre las sesiones
 
-**Prueba de aceptación:**
-- Se almacenan fecha y hora, y precio (mayor o igual que 0).
-- Cada sesión corresponde a una película y a una sala.
-- Las butacas disponibles no se almacenan: se derivan de las reservas.
+- **Como:** Administrador del cine
+- **Quiero:** Disponer de la información correspondiente a las sesiones: fecha y hora, y precio (mayor o igual que 0). Cada sesión corresponde a una película y a una sala. Las butacas disponibles no se almacenan: se derivan de las reservas no canceladas
+- **Para:** Ofrecer proyecciones concretas a los espectadores
 
-#### R.I.07. Información de reservas
-**Historia de usuario:** Como administrador quiero que el sistema almacene las reservas para controlar la ocupación y las ventas.
+#### RI-007 Información sobre las reservas
 
-**Prueba de aceptación:**
-- Se almacenan código de reserva (único), fecha de compra y estado (Pendiente, Pagada o Cancelada).
-- El precio no se almacena: se calcula a partir del precio de la sesión y el descuento de R.N.04 si corresponde.
-- Cada reserva pertenece a un espectador, corresponde a una sesión e incluye una o más butacas.
+- **Como:** Administrador del cine
+- **Quiero:** Disponer de la información correspondiente a las reservas: código de reserva (único), fecha de compra y estado (Pendiente, Pagada o Cancelada). El precio no se almacena: se calcula a partir del precio de la sesión y el descuento de la regla RN-004 si corresponde. Cada reserva pertenece a un espectador, corresponde a una sesión e incluye una o más butacas
+- **Para:** Controlar la ocupación y las ventas
 
-#### R.I.08. Información de valoraciones
-**Historia de usuario:** Como administrador quiero que el sistema almacene las valoraciones para calcular la nota media de cada película.
+#### RI-008 Información sobre las valoraciones
 
-**Prueba de aceptación:**
-- Se almacenan puntuación (entero de 0 a 5), comentario (opcional) y fecha.
-- Cada valoración pertenece a un espectador y a una película, y no puede haber dos del mismo espectador para la misma película.
+- **Como:** Administrador del cine
+- **Quiero:** Disponer de la información correspondiente a las valoraciones: puntuación (entero de 0 a 5), comentario (opcional) y fecha. Cada valoración pertenece a un espectador y a una película, y no puede haber dos del mismo espectador para la misma película
+- **Para:** Calcular la nota media de cada película
 
 ### 4.1.2. Reglas de negocio
 
-#### R.N.01. No solapamiento de sesiones en una sala
-En una sala no puede haber dos sesiones al mismo tiempo. El intervalo ocupado por una sesión es su hora de inicio más la duración de la película más el tiempo de limpieza.
+#### RN-001 No solapamiento de sesiones en una sala
 
-#### R.N.02. Máximo de sesiones diarias por película
-Una película no puede tener más de 4 sesiones en el mismo día (según la fecha de inicio de la sesión).
+- **Como:** Administrador del cine
+- **Quiero:** Que se cumpla la siguiente regla de negocio: en una sala no puede haber dos sesiones al mismo tiempo. El intervalo ocupado por una sesión es su hora de inicio más la duración de la película más el tiempo de limpieza (15 minutos)
+- **Para:** Evitar conflictos de horarios y garantizar la limpieza de la sala
 
-#### R.N.03. Antelación mínima de cancelación
-Una reserva puede cancelarse con una antelación mínima de 2 horas respecto al inicio de la sesión.
+#### RN-002 Máximo de sesiones diarias por película
 
-#### R.N.04. Descuento por reserva de grupo
-Si una reserva incluye 4 o más butacas, se aplica automáticamente un descuento del 10% sobre el precio total.
+- **Como:** Administrador del cine
+- **Quiero:** Que se cumpla la siguiente regla de negocio: una película no puede tener más de 4 sesiones en el mismo día (según la fecha de inicio de la sesión)
+- **Para:** Repartir la programación entre las películas de la cartelera
 
-#### R.N.05. Notas para la valoración
-Las valoraciones deben ser enteros de 0 a 5.
+#### RN-003 Antelación mínima de cancelación
+
+- **Como:** Administrador del cine
+- **Quiero:** Que se cumpla la siguiente regla de negocio: una reserva solo puede cancelarse con una antelación mínima de 2 horas respecto al inicio de la sesión
+- **Para:** Poder volver a vender las butacas liberadas
+
+#### RN-004 Descuento por reserva de grupo
+
+- **Como:** Administrador del cine
+- **Quiero:** Que se cumpla la siguiente regla de negocio: si una reserva incluye 4 o más butacas, se aplica automáticamente un descuento del 10 % sobre el precio total
+- **Para:** Fomentar la asistencia en grupo
+
+#### RN-005 Notas de valoración
+
+- **Como:** Administrador del cine
+- **Quiero:** Que se cumpla la siguiente regla de negocio: las valoraciones deben ser números enteros de 0 a 5
+- **Para:** Obtener una nota media homogénea y comparable entre películas
+
+#### RN-006 Aforo de la sala
+
+- **Como:** Administrador del cine
+- **Quiero:** Que se cumpla la siguiente regla de negocio: una sala no puede tener más butacas que su capacidad
+- **Para:** Mantener el control estricto del aforo
 
 ### 4.2. Mapa de historias de usuario (opcional)
 | 1. Exploración y Ficha | 2. Reserva y Compras | 3. Feedback | 4. Administración |
@@ -275,34 +262,67 @@ Dos espectadores ("McLovin" y "John Cena") emiten sus respectivas opiniones sobr
 
 ## 7. Modelo relacional en 3FN
 
-- Relaciones obtenidas al aplicar la transformación del modelo conceptual.
+| Relación | Atributos | Restricciones |
+| :--- | :--- | :--- |
+| **Usuarios** | **id**, email, password, nombre, apellido, fechaNacimiento, rol | email único; rol ∈ {ESPECTADOR, ADMINISTRADOR} |
+| **Peliculas** | **id**, titulo, argumento, duracion, clasificacionEdad | duracion > 0; clasificacionEdad ∈ {TP, +7, +12, +16, +18} |
+| **PeliculasGeneros** | **peliculaId**, **genero** | *peliculaId* → Peliculas; genero ∈ lista cerrada de 6 |
+| **Artistas** | **id**, nombre, apellido, nacionalidad | |
+| **Participaciones** | **peliculaId**, **artistaId** | *peliculaId* → Peliculas; *artistaId* → Artistas |
+| **Salas** | **id**, numero, capacidad, tipoPantalla | numero único; capacidad > 0 |
+| **Butacas** | **id**, *salaId*, fila, numero | *salaId* → Salas; (salaId, fila, numero) único |
+| **Sesiones** | **id**, *peliculaId*, *salaId*, fechaHora, precio | precio ≥ 0; FK a Peliculas y Salas |
+| **Reservas** | **id**, codigo, *usuarioId*, *sesionId*, fechaCompra, estado | codigo único; estado ∈ {Pendiente, Pagada, Cancelada} |
+| **ReservaButacas** | **reservaId**, **butacaId** | *reservaId* → Reservas; *butacaId* → Butacas |
+| **Valoraciones** | **id**, *usuarioId*, *peliculaId*, puntuacion, comentario, fecha | puntuacion entre 0 y 5; (usuarioId, peliculaId) único |
 
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
-- si se identificaron jerarquías en el MC.
+El modelo conceptual contiene la jerarquía **Usuario → Espectador | Administrador** (disjunta y total, RI-001). Se ha transformado en **una única relación `Usuarios` con un atributo discriminador `rol`** (estrategia de «tabla única»), porque:
 
+- Las subclases **no tienen atributos propios**; dos tablas adicionales solo contendrían la clave.
+- Las asociaciones apuntan a la superclase (`Reservas.usuarioId`, `Valoraciones.usuarioId`), por lo que bastan claves foráneas simples y no hacen falta joins.
+- La disjunción y la totalidad se garantizan con el dominio de `rol` (`ENUM`, `NOT NULL`).
+- Que **solo los espectadores** reserven y valoren se verifica con los triggers `trg_reservas_bi` y `trg_valoraciones_bi`.
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
 
 - Restricciones sobre el MC / Elementos del modelo tecnológico (SQL) (Triggers, checks, etc.)
 - Incluir Reglas de negocio — Constraints/Triggers en las matrices de trazabilidad para el entregable 3
 
-|       | EntidadX   | AsociaciónX  | RestricciónX  | Entidad2 ...   | 
-|:-------|:-------|:-------|:-------|:-------|
-| TABLA-1 |        |        |        |        |
-| TABLA-2 |        |        |        |        |
-| TABLA-3 |        |        |        |        |
-| TABLA-4 |        |        |        |        |
-| TRIG-1 |        |        |        |        |
-| TRIG-2 | X      | X      |        | X      |
-| TRIG-3 |        | X      |        | X      |
-| TRIG-4 |        |        | X      |        |
-| CONST-1 |        |        |        |        |
-| CONST-2 | X      | X      |        | X      |
-| CONST-3 |        | X      |        | X      |
-| CONST-4 |        |        | X      |        |
+| | Usuario | Película | Artista | Sala | Butaca | Sesión | Reserva | Valoración | RN-001 | RN-002 | RN-003 | RN-004 | RN-005 | RN-006 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **TABLA-01 Usuarios** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-02 Peliculas** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-03 PeliculasGeneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-04 Artistas** |  |  | X |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-05 Participaciones** |  | X | X |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-06 Salas** |  |  |  | X |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-07 Butacas** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |
+| **TABLA-08 Sesiones** |  | X |  | X |  | X |  |  |  |  |  |  |  |  |
+| **TABLA-09 Reservas** | X |  |  |  |  | X | X |  |  |  |  |  |  |  |
+| **TABLA-10 ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |
+| **TABLA-11 Valoraciones** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |
+| **CONST-01 UNIQUE Usuarios.email + CHECK formato email** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-02 CHECK Peliculas.duracion > 0; ENUM clasificación y géneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-03 UNIQUE Salas.numero; CHECK Salas.capacidad > 0** |  |  |  | X |  |  |  |  |  |  |  |  |  |  |
+| **CONST-04 UNIQUE Butacas(salaId, fila, numero)** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |
+| **CONST-05 CHECK Sesiones.precio >= 0** |  |  |  |  |  | X |  |  |  |  |  |  |  |  |
+| **CONST-06 UNIQUE Reservas.codigo; ENUM estado** |  |  |  |  |  |  | X |  |  |  |  |  |  |  |
+| **CONST-07 PK compuesta ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |
+| **CONST-08 CHECK Valoraciones.puntuacion BETWEEN 0 AND 5** |  |  |  |  |  |  |  | X |  |  |  |  | X |  |
+| **CONST-09 UNIQUE Valoraciones(usuarioId, peliculaId)** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |
+| **TRIG-01 trg_usuarios_bi / bu (fecha de nacimiento no futura)** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TRIG-02 trg_butacas_bi / trg_salas_bu (aforo)** |  |  |  | X | X |  |  |  |  |  |  |  |  | X |
+| **TRIG-03 trg_sesiones_bi / bu → sp_validar_sesion** |  | X |  | X |  | X |  |  | X | X |  |  |  |  |
+| **TRIG-04 trg_sesiones_bu / bd (sesiones con reservas activas)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  |
+| **TRIG-05 trg_reservas_bi (espectador, sesión futura, estado inicial)** | X |  |  |  |  | X | X |  |  |  |  |  |  |  |
+| **TRIG-06 trg_reservas_bu (transiciones de estado y antelación)** |  |  |  |  |  | X | X |  |  |  | X |  |  |  |
+| **TRIG-07 trg_reservabutacas_bi (butaca de la sala y no ocupada)** |  |  |  | X | X | X | X |  |  |  |  |  |  |  |
+| **TRIG-08 trg_reservabutacas_bu / bd (butacas inmutables)** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |
+| **TRIG-09 trg_valoraciones_bi (solo espectadores)** | X |  |  |  |  |  |  | X |  |  |  |  |  |  |
+| **FN-01 fn_precio_reserva (descuento de grupo)** |  |  |  |  | X | X | X |  |  |  |  | X |  |  |
 
-Se consideran todo tipo de constraints declarativas (aquellas definidas durante el CREATE TABLE).
 -- fin entregable 3 --
 
 ## Referencias
