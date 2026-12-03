@@ -20,49 +20,48 @@ Ningún término no trivial.
 
 ### 3.1. Requisitos generales
 
-- **Gestión de Infraestructura:**
-  - Como **administrador** del cine quiero planificar las sesiones y salas del cine, para
+- **Gestión de Sesiones:**
+  - Como **administrador** quiero gestionar las sesiones que cada película va a tener en las distintas salas del cine, **para**
     gestionar la configuración física del cine y evitar conflictos horarios en una misma sala.
 
-- **Reserva Online de Entradas:**
-  - La plataforma debe ofrecer una interfaz interactiva que permita al cliente seleccionar sus asientos, calculando             automáticamente el precio total de la reserva.
-
 - **Gestión del Catálogo:**
-  - Como **administrador** quiero actualizar el catálogo de películas, almacenando la sinopsis, género de la película,          clasificación por edad, duración y la participación de los artistas.
+  - Como **administrador**, **quiero** poder gestionar el catálogo de películas **para** poder ofrecer la mayor variedad de películas y estrenos.
 
-- **Gestión de Valoración:**
-  - El sistema debe recopilar la opinión de los usuarios mediante un sistema de puntuación (de 0 a 5 estrellas) y               comentarios, calculando y actualizando automáticamente la nota media de cada película.
+- **Gestión de Entradas:**
+  - Como **usuario**, **quiero** poder comprar entradas **para** tener acceso a un o unos asientos determinados para una determinada sesión a un determinado precio.
 
-- **Garantía de Reglas:**
-  - La plataforma debe hacer cumplir el control estricto del aforo, los márgenes minimos de limpieza entre sesiones,            los límites de reservas por compra.
+- **Gestión de Salas:**
+  - Como **administrador**, **quiero** poder gestionar las salas que disponga el cine **para** poder saber qué salas disponemos y qué aforo tienen.
+
+- **Gestión de Valoraciones:**
+  - Como **usuario**, **quiero** poder dejar un comentario y valorar una película que haya visto en el cine **para** que la gente pueda tenerlo en cuenta a la hora de elegir una película.
 
 ### 3.2. Usuarios del sistema
 
 | Perfil / Actor | Descripción | 
 | :--- | :--- |
-| **Visitante**<br>*(Cliente No Registrado)* | Usuario casual que accede a la plataforma web o móvil sin autenticarse. |
-| **Cliente Registrado**<br>*(Usuario)* | Espectador que cuenta con una cuenta personal autenticada en la plataforma. |
-| **Gestor del Cine**<br>*(Administrador)* | Personal interno autorizado responsable de la gestión comercial y operativa del cine. |
+| **Cliente Registrado**<br>*(Espectador)* | Espectador que tiene un usuario en la plataforma. |
+| **Gestor del Cine**<br>*(Administrador)* | Personal interno autorizado responsable de la gestión del cine. |
 
 ## 4. Catálogo de requisitos
 
 ### 4.1. Requisitos funcionales
 
-#### RF-001 Consultar cartelera, sesiones y butacas libres
+#### RF-001 Consultar cartelera
 
-- **Como:** Espectador
+- **Como:** Usuario
 - **Quiero:** Ver las sesiones futuras de una película con su fecha, sala, precio y número de butacas disponibles, y la fila y número de las butacas libres de cada una
 - **Para:** Elegir cuándo ir y dónde sentarme
 
 #### RF-002 Reservar butacas
 
-- **Como:** Espectador
+- **Como:** Usuario
 - **Quiero:** Seleccionar una o varias butacas de una sesión y reservarlas, obteniendo un código de reserva y el precio total
 - **Para:** Asegurar mi asiento
 
 #### RF-003 Cancelar reserva
 
-- **Como:** Espectador
+- **Como:** Usuario
 - **Quiero:** Cancelar una reserva Pendiente o Pagada
 - **Para:** Liberar las butacas
 
@@ -77,18 +76,6 @@ Ningún término no trivial.
 - **Como:** Espectador
 - **Quiero:** Puntuar de 0 a 5 y comentar una película
 - **Para:** Compartir mi opinión y que se actualice su nota media
-
-#### RF-006 Gestionar sesiones
-
-- **Como:** Administrador del cine
-- **Quiero:** Programar, modificar y eliminar sesiones asignando película, sala, fecha y precio
-- **Para:** Ofrecerlas a los espectadores
-
-#### RF-007 Gestionar catálogo de películas
-
-- **Como:** Administrador del cine
-- **Quiero:** Dar de alta y actualizar películas, géneros y artistas
-- **Para:** Mantener la cartelera al día
 
 #### RF-008 Consultar historial de reservas
 
