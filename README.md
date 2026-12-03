@@ -47,38 +47,46 @@ Ningún término no trivial.
 
 ### 4.1. Requisitos funcionales
 
-#### RF-001 Consultar cartelera
-
-- **Como:** Usuario
-- **Quiero:** Ver las sesiones futuras de una película con su fecha, sala, precio y número de butacas disponibles, y la fila y número de las butacas libres de cada una
-- **Para:** Elegir cuándo ir y dónde sentarme
-
-#### RF-002 Reservar butacas
-
-- **Como:** Usuario
-- **Quiero:** Seleccionar una o varias butacas de una sesión y reservarlas, obteniendo un código de reserva y el precio total
-- **Para:** Asegurar mi asiento
-
-#### RF-003 Cancelar reserva
-
-- **Como:** Usuario
-- **Quiero:** Cancelar una reserva Pendiente o Pagada
-- **Para:** Liberar las butacas
-
-#### RF-004 Pagar reserva
-
+#### RF-01 Consultar cartelera
 - **Como:** Espectador
-- **Quiero:** Pagar una reserva Pendiente
-- **Para:** Confirmar mis entradas
+- **Quiero:** Ver las sesiones futuras de una película con su fecha, sala, precio y número de butacas disponibles, y la fila y número de las butacas libres de cada una.
+- **Para:** Elegir cuándo ir y dónde sentarme.
 
-#### RF-005 Valorar película
+#### RF-02 Añadir sesiones a la cartelera
+- **Como:** Administrador
+- **Quiero:** Poder añadir sesiones de distintas películas, a distintas horas y en distintas salas a la cartelera.
+- **Para:** Que los espectadores puedan reservar su butaca en cualquiera de las sesiones disponibles.
 
+#### RF-03 Eliminar sesiones
+- **Como:** Administrador
+- **Quiero:** Poder eliminar sesiones que estaban en cartelera.
+- **Para:** Cancelar sesiones que no se vayan a proyectar en el cine.
+
+#### RF-04 Actualizar cartelera
+- **Como:** Administrador
+- **Quiero:** Por completar...
+
+#### RF-02 Reservar butacas
+- **Como:** Espectador
+- **Quiero:** Seleccionar una o varias butacas de una sesión y reservarlas, obteniendo un código de reserva y el precio total.
+- **Para:** Asegurar mi asiento.
+
+#### RF-03 Cancelar reserva
+- **Como:** Espectador
+- **Quiero:** Cancelar una reserva Pendiente o Pagada.
+- **Para:** Liberar las butacas y recuperar el dinero.
+
+#### RF-04 Pagar reserva
+- **Como:** Espectador
+- **Quiero:** Pagar una reserva Pendiente.
+- **Para:** Confirmar mis entradas.
+
+#### RF-05 Valorar película
 - **Como:** Espectador
 - **Quiero:** Puntuar de 0 a 5 y comentar una película
 - **Para:** Compartir mi opinión y que se actualice su nota media
 
 #### RF-008 Consultar historial de reservas
-
 - **Como:** Espectador
 - **Quiero:** Consultar mis reservas con su estado, número de butacas y precio total
 - **Para:** Llevar el control de mis compras
