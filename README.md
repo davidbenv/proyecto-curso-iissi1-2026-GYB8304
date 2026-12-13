@@ -66,27 +66,27 @@ Ningún término no trivial.
 - **Como:** Administrador
 - **Quiero:** Por completar...
 
-#### RF-02 Reservar butacas
+#### RF-05 Reservar butacas
 - **Como:** Espectador
 - **Quiero:** Seleccionar una o varias butacas de una sesión y reservarlas, obteniendo un código de reserva y el precio total.
 - **Para:** Asegurar mi asiento.
 
-#### RF-03 Cancelar reserva
+#### RF-06 Cancelar reserva
 - **Como:** Espectador
 - **Quiero:** Cancelar una reserva Pendiente o Pagada.
 - **Para:** Liberar las butacas y recuperar el dinero.
 
-#### RF-04 Pagar reserva
+#### RF-07 Pagar reserva
 - **Como:** Espectador
 - **Quiero:** Pagar una reserva Pendiente.
 - **Para:** Confirmar mis entradas.
 
-#### RF-05 Valorar película
+#### RF-08 Valorar película
 - **Como:** Espectador
 - **Quiero:** Puntuar de 0 a 5 y comentar una película
 - **Para:** Compartir mi opinión y que se actualice su nota media
 
-#### RF-008 Consultar historial de reservas
+#### RF-09 Consultar historial de reservas
 - **Como:** Espectador
 - **Quiero:** Consultar mis reservas con su estado, número de butacas y precio total
 - **Para:** Llevar el control de mis compras
