@@ -279,7 +279,7 @@ Dos espectadores ("McLovin" y "John Cena") emiten sus respectivas opiniones sobr
 El modelo conceptual contiene la jerarquía **Usuario → Espectador | Administrador** (disjunta y total, RI-001). Se ha transformado en **una única relación `Usuarios` con un atributo discriminador `rol`** (estrategia de «tabla única»), porque:
 
 - Las subclases **no tienen atributos propios**; dos tablas adicionales solo contendrían la clave.
-- Las asociaciones apuntan a la superclase (`Reservas.usuarioId`, `Valoraciones.usuarioId`), por lo que bastan claves foráneas simples y no hacen falta joins.
+- Aunque en el modelo conceptual las asociaciones (hace y escribe) parten de la subclase Espectador, al aplicar la estrategia de tabla única toda la jerarquía se consolida en Usuarios, por lo que Reservas.usuarioId y Valoraciones.usuarioId pueden referenciar directamente a Usuarios(id) mediante claves foráneas simples sin necesidad de joins adicionales.
 - La disjunción y la totalidad se garantizan con el dominio de `rol` (`ENUM`, `NOT NULL`).
 - Que **solo los espectadores** reserven y valoren se verifica con los triggers `trg_reservas_bi` y `trg_valoraciones_bi`.
 
