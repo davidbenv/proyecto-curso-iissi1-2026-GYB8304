@@ -64,7 +64,8 @@ Ningún término no trivial.
 
 #### RF-04 Actualizar cartelera
 - **Como:** Administrador
-- **Quiero:** Por completar...
+- **Quiero:** poder actualizar la cartelera.
+- **Para:** para estar al día de las novedades. 
 
 #### RF-05 Reservar butacas
 - **Como:** Espectador
