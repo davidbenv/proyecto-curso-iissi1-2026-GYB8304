@@ -59,23 +59,23 @@ Ningún término no trivial.
 
 #### RF-03 Eliminar sesiones
 - **Como:** Administrador
-- **Quiero:** Poder eliminar sesiones que estaban en cartelera.
+- **Quiero:** Poder eliminar sesiones que estaban en cartelera (siempre que no tengan reservas pendientes o pagadas).
 - **Para:** Cancelar sesiones que no se vayan a proyectar en el cine.
 
-#### RF-04 Actualizar cartelera
+#### RF-04 Modificar sesiones de la cartelera
 - **Como:** Administrador
-- **Quiero:** poder actualizar la cartelera.
-- **Para:** para estar al día de las novedades. 
+- **Quiero:** Poder modificar la película, sala, fecha/hora o precio de una sesión existente (siempre que no tenga reservas pendientes o pagadas).
+- **Para:** Mantener actualizada la programación de la cartelera.
 
 #### RF-05 Reservar butacas
 - **Como:** Espectador
-- **Quiero:** Seleccionar una o varias butacas de una sesión y reservarlas, obteniendo un código de reserva y el precio total.
+- **Quiero:** Seleccionar una o varias butacas libres de una sesión futura y reservarlas, obteniendo un código de reserva único y el precio total.
 - **Para:** Asegurar mi asiento.
 
 #### RF-06 Cancelar reserva
 - **Como:** Espectador
-- **Quiero:** Cancelar una reserva Pendiente o Pagada.
-- **Para:** Liberar las butacas y recuperar el dinero.
+- **Quiero:** Cancelar una reserva Pendiente o Pagada (respetando la antelación mínima de 2 horas).
+- **Para:** Liberar las butacas y anular la compra.
 
 #### RF-07 Pagar reserva
 - **Como:** Espectador
@@ -84,13 +84,23 @@ Ningún término no trivial.
 
 #### RF-08 Valorar película
 - **Como:** Espectador
-- **Quiero:** Puntuar de 0 a 5 y comentar una película
-- **Para:** Compartir mi opinión y que se actualice su nota media
+- **Quiero:** Puntuar con un entero de 0 a 5 y comentar una película (una única vez por película).
+- **Para:** Compartir mi opinión y que se actualice su nota media.
 
 #### RF-09 Consultar historial de reservas
 - **Como:** Espectador
-- **Quiero:** Consultar mis reservas con su estado, número de butacas y precio total
-- **Para:** Llevar el control de mis compras
+- **Quiero:** Consultar mis reservas con su código, película, fecha, estado, número de butacas y precio total.
+- **Para:** Llevar el control de mis compras.
+
+#### RF-10 Añadir película al catálogo
+- **Como:** Administrador
+- **Quiero:** Dar de alta una película junto con al menos un género y una participación de artista.
+- **Para:** Ampliar el catálogo de películas disponibles para programar sesiones.
+
+#### RF-11 Crear sala con sus butacas
+- **Como:** Administrador
+- **Quiero:** Dar de alta una sala indicando su número, capacidad, tipo de pantalla y distribución de filas y butacas.
+- **Para:** Disponer de salas configuradas donde programar proyecciones.
 
 ### 4.1.1. Requisitos de información
 
