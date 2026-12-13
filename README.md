@@ -213,9 +213,10 @@ Ningún término no trivial.
 
 #### Escenario 1: Reserva de grupo con descuento e integración de aforo
 
-El espectador "McLovin" realiza una reserva de 4 butacas para la sesión de las 18:00 h de la película "Inception" en la Sala 1. El sistema calcula el importe aplicando un 10% de descuento (R.N.04) y descuenta 4 asientos del total de butacas disponibles de la sesión.
+El espectador "McLovin" realiza una reserva de 4 butacas para la sesión de las 18:00 h de la película "Inception" en la Sala 1. El sistema calcula el importe aplicando un 10% de descuento (R.N.004) y descuenta 4 asientos del total de butacas disponibles de la sesión.
 
-<img width="669" height="606" alt="diagrama_Objetos" src="https://github.com/user-attachments/assets/5b172d7b-a1b6-4bff-9cdb-2ffab2fc467c" />
+<img width="100%" alt="Escenario1 drawio" src="https://github.com/user-attachments/assets/dc168e96-72fb-4b41-9ea6-650935dfcee6" />
+
 
 
 #### Escenario 2: Valoración de película y recálculo de nota media
@@ -223,7 +224,8 @@ El espectador "McLovin" realiza una reserva de 4 butacas para la sesión de las 
 Dos espectadores ("McLovin" y "John Cena") emiten sus respectivas opiniones sobre la película "Inception". El sistema registra ambas valoraciones e invoca la propiedad derivada `Pelicula./notaMedia`, obteniendo un promedio de 4.5.
 
 
-<img width="1134" height="663" alt="diagrama" src="https://github.com/user-attachments/assets/e0a08fa0-6480-44f3-96ad-cf158befd498" />
+<img width="100%" alt="Escenario2 drawio" src="https://github.com/user-attachments/assets/3b31a431-33fb-42d5-8125-66247775b5d6" />
+
 
 - con descripción textual y diagrama de objetos UML.
 
