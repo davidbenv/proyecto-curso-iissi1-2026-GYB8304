@@ -14,6 +14,7 @@ DROP TABLE IF EXISTS Usuarios;
 
 -- Entidades
 
+-- RI-001
 CREATE TABLE Usuarios (
     id INT PRIMARY KEY AUTO_INCREMENT,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -23,6 +24,7 @@ CREATE TABLE Usuarios (
     fechaNacimiento DATE NOT NULL
 );
 
+-- RI-001
 CREATE TABLE Espectadores (
     id INT PRIMARY KEY AUTO_INCREMENT,
     usuarioId INT UNIQUE NOT NULL,
@@ -31,6 +33,7 @@ CREATE TABLE Espectadores (
         ON UPDATE CASCADE
 );
 
+-- RI-001
 CREATE TABLE Administradores (
     id INT PRIMARY KEY AUTO_INCREMENT,
     usuarioId INT UNIQUE NOT NULL,
@@ -39,6 +42,7 @@ CREATE TABLE Administradores (
         ON UPDATE CASCADE
 );
 
+-- RI-002
 CREATE TABLE Peliculas (
     id INT PRIMARY KEY AUTO_INCREMENT,
     titulo VARCHAR(255) NOT NULL,
@@ -47,6 +51,7 @@ CREATE TABLE Peliculas (
     clasificacionEdad VARCHAR(5) NOT NULL CHECK (clasificacionEdad IN ('TP', '+7', '+12', '+16', '+18'))
 );
 
+-- RI-003
 CREATE TABLE Artistas (
     id INT PRIMARY KEY AUTO_INCREMENT,
     nombre VARCHAR(255) NOT NULL,
@@ -54,6 +59,7 @@ CREATE TABLE Artistas (
     nacionalidad VARCHAR(255) NOT NULL
 );
 
+-- RI-004
 CREATE TABLE Salas (
     id INT PRIMARY KEY AUTO_INCREMENT,
     numero INT UNIQUE NOT NULL,
@@ -61,6 +67,7 @@ CREATE TABLE Salas (
     tipoPantalla VARCHAR(255) NOT NULL
 );
 
+-- RI-005
 CREATE TABLE Butacas (
     id INT PRIMARY KEY AUTO_INCREMENT,
     salaId INT NOT NULL,
@@ -72,6 +79,7 @@ CREATE TABLE Butacas (
     UNIQUE (salaId, fila, numero)
 );
 
+-- RI-006
 CREATE TABLE Sesiones (
     id INT PRIMARY KEY AUTO_INCREMENT,
     peliculaId INT NOT NULL,
@@ -86,6 +94,7 @@ CREATE TABLE Sesiones (
         ON UPDATE RESTRICT
 );
 
+-- RI-007
 CREATE TABLE Reservas (
     id INT PRIMARY KEY AUTO_INCREMENT,
     codigoReserva VARCHAR(20) UNIQUE NOT NULL,
@@ -101,6 +110,7 @@ CREATE TABLE Reservas (
         ON UPDATE RESTRICT
 );
 
+-- RI-008
 CREATE TABLE Valoraciones (
     id INT PRIMARY KEY AUTO_INCREMENT,
     puntuacion INT NOT NULL CHECK (puntuacion >= 0 AND puntuacion <= 5),
@@ -119,6 +129,7 @@ CREATE TABLE Valoraciones (
 
 -- Atributo multivaluado genero [1..*] de Pelicula
 
+-- RI-002
 CREATE TABLE PeliculasGeneros (
     id INT PRIMARY KEY AUTO_INCREMENT,
     peliculaId INT NOT NULL,
@@ -131,7 +142,7 @@ CREATE TABLE PeliculasGeneros (
 
 -- Entidades asociativas
 
--- Asociación participa (Pelicula * - 1..* Artista)
+-- RI-003: Asociación participa (Pelicula * - 1..* Artista)
 CREATE TABLE Participaciones (
     id INT PRIMARY KEY AUTO_INCREMENT,
     peliculaId INT NOT NULL,
@@ -145,7 +156,7 @@ CREATE TABLE Participaciones (
     UNIQUE (peliculaId, artistaId)
 );
 
--- Asociación incluye (Reserva * - 1..* Butaca)
+-- RI-007: Asociación incluye (Reserva * - 1..* Butaca)
 CREATE TABLE ReservaButacas (
     id INT PRIMARY KEY AUTO_INCREMENT,
     reservaId INT NOT NULL,

@@ -428,13 +428,13 @@ El modelo conceptual contiene la jerarquía **Usuario → Espectador | Administr
 | **CONST-11 FK Reservas y Valoraciones → Espectadores (solo los espectadores reservan y valoran)** | X |  |  |  |  |  | X | X |  |  |  |  |  |  |  |  |  |
 | **TRIG-01 usuario_fecha_nacimiento (fecha de nacimiento no futura)** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | **TRIG-02 espectador_no_administrador / administrador_no_espectador (jerarquía disjunta)** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TRIG-03 aforo_sala_butacas / aforo_sala_capacidad** |  |  |  | X | X |  |  |  |  |  |  |  |  | X |  |  |  |
+| **TRIG-03 reserva_sin_butacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
 | **TRIG-04 validar_nueva_sesion / validar_modificacion_sesion → validar_sesion** |  | X |  | X |  | X |  |  | X | X |  |  |  |  |  |  |  |
-| **TRIG-05 sesion_con_reservas_activas** |  |  |  |  |  | X | X |  |  |  |  |  |  |  | X |  |  |
-| **TRIG-06 validar_nueva_reserva (sesión futura, estado inicial)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  |  |  | X |
-| **TRIG-07 validar_cambio_estado_reserva (transiciones de estado y antelación)** |  |  |  |  |  | X | X |  |  |  | X |  |  |  |  |  |  |
-| **TRIG-08 validar_butaca_reserva (butaca de la sala y no ocupada)** |  |  |  | X | X | X | X |  |  |  |  |  |  |  |  |  | X |
-| **TRIG-09 reserva_sin_butacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
+| **TRIG-05 validar_cambio_estado_reserva (transiciones de estado y antelación)** |  |  |  |  |  | X | X |  |  |  | X |  |  |  |  |  |  |
+| **TRIG-06 aforo_sala_butacas / aforo_sala_capacidad** |  |  |  | X | X |  |  |  |  |  |  |  |  | X |  |  |  |
+| **TRIG-07 sesion_con_reservas_activas** |  |  |  |  |  | X | X |  |  |  |  |  |  |  | X |  |  |
+| **TRIG-08 validar_nueva_reserva (sesión futura, estado inicial)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  |  |  | X |
+| **TRIG-09 validar_butaca_reserva (butaca de la sala y no ocupada)** |  |  |  | X | X | X | X |  |  |  |  |  |  |  |  |  | X |
 | **FN-01 calcular_precio_reserva (descuento de grupo)** |  |  |  |  | X | X | X |  |  |  |  | X |  |  |  |  |  |
 | **PROC-01 eliminar_sesion (sesiones con reservas activas)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  | X |  |  |
 | **PROC-02 eliminar_pelicula / eliminar_sala (sesiones programadas)** |  | X |  | X |  | X |  |  |  |  |  |  |  |  |  | X |  |

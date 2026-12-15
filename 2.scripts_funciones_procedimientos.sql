@@ -1,7 +1,7 @@
+DROP PROCEDURE IF EXISTS registrar_espectador;
+DROP FUNCTION IF EXISTS calcular_nota_media;
 DROP FUNCTION IF EXISTS calcular_butacas_disponibles;
 DROP FUNCTION IF EXISTS calcular_precio_reserva;
-DROP FUNCTION IF EXISTS calcular_nota_media;
-DROP PROCEDURE IF EXISTS registrar_espectador;
 DROP PROCEDURE IF EXISTS validar_sesion;
 DROP PROCEDURE IF EXISTS crear_sesion;
 DROP PROCEDURE IF EXISTS eliminar_sesion;
@@ -18,75 +18,7 @@ DROP PROCEDURE IF EXISTS eliminar_valoracion;
 
 DELIMITER //
 
--- Atributo derivado Sesion./butacasDisponibles (RI-006)
-CREATE FUNCTION calcular_butacas_disponibles(p_sesionId INT)
-RETURNS INT
-DETERMINISTIC
-BEGIN
-    DECLARE totalButacas INT;
-    DECLARE butacasOcupadas INT;
-
-    -- Obtener el número de butacas de la sala de la sesión
-    SELECT COUNT(*) INTO totalButacas
-    FROM Butacas b
-    JOIN Sesiones s ON b.salaId = s.salaId
-    WHERE s.id = p_sesionId;
-
-    -- Obtener el número de butacas en reservas no canceladas de la sesión
-    SELECT COUNT(*) INTO butacasOcupadas
-    FROM ReservaButacas rb
-    JOIN Reservas r ON rb.reservaId = r.id
-    WHERE r.sesionId = p_sesionId
-    AND r.estado <> 'CANCELADA';
-
-    RETURN totalButacas - butacasOcupadas;
-END//
-
--- Atributo derivado Reserva./precio (RI-007) con el descuento de grupo (RN-004)
-CREATE FUNCTION calcular_precio_reserva(p_reservaId INT)
-RETURNS DECIMAL(10, 2)
-DETERMINISTIC
-BEGIN
-    DECLARE numeroButacas INT;
-    DECLARE precioSesion DECIMAL(10, 2);
-    DECLARE precioTotal DECIMAL(10, 2);
-
-    -- Obtener el número de butacas de la reserva
-    SELECT COUNT(*) INTO numeroButacas
-    FROM ReservaButacas
-    WHERE reservaId = p_reservaId;
-
-    -- Obtener el precio de la sesión de la reserva
-    SELECT s.precio INTO precioSesion
-    FROM Reservas r
-    JOIN Sesiones s ON r.sesionId = s.id
-    WHERE r.id = p_reservaId;
-
-    -- Calcular el precio total
-    SET precioTotal = numeroButacas * precioSesion;
-
-    -- RN-004: descuento del 10 % si la reserva incluye 4 o más butacas
-    IF numeroButacas >= 4 THEN
-        SET precioTotal = precioTotal * 0.90;
-    END IF;
-
-    RETURN precioTotal;
-END//
-
--- Atributo derivado Pelicula./notaMedia (RI-002)
-CREATE FUNCTION calcular_nota_media(p_peliculaId INT)
-RETURNS DECIMAL(10, 2)
-DETERMINISTIC
-BEGIN
-    DECLARE notaMedia DECIMAL(10, 2);
-
-    -- Calcular la media de las puntuaciones (NULL si no tiene valoraciones)
-    SELECT AVG(puntuacion) INTO notaMedia
-    FROM Valoraciones
-    WHERE peliculaId = p_peliculaId;
-
-    RETURN notaMedia;
-END//
+-- Requisitos de información
 
 -- RI-001: Registrar un espectador (se crea en Usuarios y en Espectadores)
 CREATE PROCEDURE registrar_espectador(
@@ -122,6 +54,78 @@ BEGIN
     -- Confirmar transacción
     COMMIT;
 END//
+
+-- RI-002: Atributo derivado Pelicula./notaMedia
+CREATE FUNCTION calcular_nota_media(p_peliculaId INT)
+RETURNS DECIMAL(10, 2)
+DETERMINISTIC
+BEGIN
+    DECLARE notaMedia DECIMAL(10, 2);
+
+    -- Calcular la media de las puntuaciones (NULL si no tiene valoraciones)
+    SELECT AVG(puntuacion) INTO notaMedia
+    FROM Valoraciones
+    WHERE peliculaId = p_peliculaId;
+
+    RETURN notaMedia;
+END//
+
+-- RI-006: Atributo derivado Sesion./butacasDisponibles
+CREATE FUNCTION calcular_butacas_disponibles(p_sesionId INT)
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE totalButacas INT;
+    DECLARE butacasOcupadas INT;
+
+    -- Obtener el número de butacas de la sala de la sesión
+    SELECT COUNT(*) INTO totalButacas
+    FROM Butacas b
+    JOIN Sesiones s ON b.salaId = s.salaId
+    WHERE s.id = p_sesionId;
+
+    -- Obtener el número de butacas en reservas no canceladas de la sesión
+    SELECT COUNT(*) INTO butacasOcupadas
+    FROM ReservaButacas rb
+    JOIN Reservas r ON rb.reservaId = r.id
+    WHERE r.sesionId = p_sesionId
+    AND r.estado <> 'CANCELADA';
+
+    RETURN totalButacas - butacasOcupadas;
+END//
+
+-- RI-007 y RN-004: Atributo derivado Reserva./precio con el descuento de grupo
+CREATE FUNCTION calcular_precio_reserva(p_reservaId INT)
+RETURNS DECIMAL(10, 2)
+DETERMINISTIC
+BEGIN
+    DECLARE numeroButacas INT;
+    DECLARE precioSesion DECIMAL(10, 2);
+    DECLARE precioTotal DECIMAL(10, 2);
+
+    -- Obtener el número de butacas de la reserva
+    SELECT COUNT(*) INTO numeroButacas
+    FROM ReservaButacas
+    WHERE reservaId = p_reservaId;
+
+    -- Obtener el precio de la sesión de la reserva
+    SELECT s.precio INTO precioSesion
+    FROM Reservas r
+    JOIN Sesiones s ON r.sesionId = s.id
+    WHERE r.id = p_reservaId;
+
+    -- Calcular el precio total
+    SET precioTotal = numeroButacas * precioSesion;
+
+    -- RN-004: descuento del 10 % si la reserva incluye 4 o más butacas
+    IF numeroButacas >= 4 THEN
+        SET precioTotal = precioTotal * 0.90;
+    END IF;
+
+    RETURN precioTotal;
+END//
+
+-- Reglas de negocio
 
 -- RN-001 y RN-002: Comprobaciones de una sesión (lo usan los triggers de Sesiones).
 -- p_sesionId es el id de la sesión que se modifica (0 si es nueva) para no compararla consigo misma.
@@ -167,6 +171,8 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La película ya tiene 4 sesiones ese día (RN-002).';
     END IF;
 END//
+
+-- Requisitos funcionales
 
 -- RF-02: Añadir una sesión a la cartelera
 CREATE PROCEDURE crear_sesion(

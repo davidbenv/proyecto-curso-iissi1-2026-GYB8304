@@ -1,5 +1,7 @@
 DELIMITER //
 
+-- Requisitos de información
+
 -- RI-001: Restricción de fecha de nacimiento no futura en Usuarios
 CREATE OR REPLACE TRIGGER usuario_fecha_nacimiento BEFORE INSERT ON Usuarios
 FOR EACH ROW
@@ -40,6 +42,80 @@ BEGIN
     END IF;
 END //
 
+-- RI-007: Restricción de no quitar butacas de una reserva pendiente o pagada
+CREATE OR REPLACE TRIGGER reserva_sin_butacas BEFORE DELETE ON ReservaButacas
+FOR EACH ROW
+BEGIN
+    DECLARE estadoReserva VARCHAR(20);
+
+    SELECT estado INTO estadoReserva
+    FROM Reservas WHERE id = OLD.reservaId;
+
+    IF estadoReserva <> 'CANCELADA' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'No se pueden quitar butacas de una reserva pendiente o pagada.';
+    END IF;
+END //
+
+-- Reglas de negocio
+
+-- RN-001 y RN-002: Restricciones al añadir una sesión
+CREATE OR REPLACE TRIGGER validar_nueva_sesion BEFORE INSERT ON Sesiones
+FOR EACH ROW
+BEGIN
+    CALL validar_sesion(NEW.salaId, NEW.peliculaId, NEW.fechaHora, 0);
+END //
+
+-- RN-001 y RN-002: Restricciones al modificar una sesión
+-- (tampoco se deja modificar una sesión con reservas pendientes o pagadas)
+CREATE OR REPLACE TRIGGER validar_modificacion_sesion BEFORE UPDATE ON Sesiones
+FOR EACH ROW
+BEGIN
+    DECLARE reservasActivas INT;
+
+    SELECT COUNT(*) INTO reservasActivas
+    FROM Reservas
+    WHERE sesionId = OLD.id
+    AND estado IN ('PENDIENTE', 'PAGADA');
+
+    IF reservasActivas > 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'La sesión tiene reservas pendientes o pagadas y no se puede modificar.';
+    END IF;
+
+    CALL validar_sesion(NEW.salaId, NEW.peliculaId, NEW.fechaHora, OLD.id);
+END //
+
+-- RN-003: Restricciones en el cambio de estado de una reserva
+--   - una reserva cancelada no se puede modificar
+--   - una reserva pagada no puede volver a pendiente
+--   - para cancelar deben faltar al menos 2 horas para la sesión
+CREATE OR REPLACE TRIGGER validar_cambio_estado_reserva BEFORE UPDATE ON Reservas
+FOR EACH ROW
+BEGIN
+    DECLARE inicioSesion DATETIME;
+
+    IF OLD.estado = 'CANCELADA' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'La reserva está cancelada y no se puede modificar.';
+    END IF;
+
+    IF OLD.estado = 'PAGADA' AND NEW.estado = 'PENDIENTE' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Una reserva pagada no puede volver a pendiente.';
+    END IF;
+
+    IF NEW.estado = 'CANCELADA' THEN
+        SELECT fechaHora INTO inicioSesion
+        FROM Sesiones WHERE id = OLD.sesionId;
+
+        IF NOW() > DATE_SUB(inicioSesion, INTERVAL 2 HOUR) THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Solo se puede cancelar con 2 horas de antelación (RN-003).';
+        END IF;
+    END IF;
+END //
+
 -- RN-006: Restricción de aforo, una sala no puede tener más butacas que su capacidad
 CREATE OR REPLACE TRIGGER aforo_sala_butacas BEFORE INSERT ON Butacas
 FOR EACH ROW
@@ -72,33 +148,6 @@ BEGIN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'La capacidad no puede ser menor que el número de butacas (RN-006).';
     END IF;
-END //
-
--- RN-001 y RN-002: Restricciones al añadir una sesión
-CREATE OR REPLACE TRIGGER validar_nueva_sesion BEFORE INSERT ON Sesiones
-FOR EACH ROW
-BEGIN
-    CALL validar_sesion(NEW.salaId, NEW.peliculaId, NEW.fechaHora, 0);
-END //
-
--- RN-001 y RN-002: Restricciones al modificar una sesión
--- (tampoco se deja modificar una sesión con reservas pendientes o pagadas)
-CREATE OR REPLACE TRIGGER validar_modificacion_sesion BEFORE UPDATE ON Sesiones
-FOR EACH ROW
-BEGIN
-    DECLARE reservasActivas INT;
-
-    SELECT COUNT(*) INTO reservasActivas
-    FROM Reservas
-    WHERE sesionId = OLD.id
-    AND estado IN ('PENDIENTE', 'PAGADA');
-
-    IF reservasActivas > 0 THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'La sesión tiene reservas pendientes o pagadas y no se puede modificar.';
-    END IF;
-
-    CALL validar_sesion(NEW.salaId, NEW.peliculaId, NEW.fechaHora, OLD.id);
 END //
 
 -- RN-007: Restricción de no eliminar sesiones con reservas pendientes o pagadas
@@ -134,36 +183,6 @@ BEGIN
     END IF;
 
     SET NEW.estado = 'PENDIENTE';
-END //
-
--- RN-003: Restricciones en el cambio de estado de una reserva
---   - una reserva cancelada no se puede modificar
---   - una reserva pagada no puede volver a pendiente
---   - para cancelar deben faltar al menos 2 horas para la sesión
-CREATE OR REPLACE TRIGGER validar_cambio_estado_reserva BEFORE UPDATE ON Reservas
-FOR EACH ROW
-BEGIN
-    DECLARE inicioSesion DATETIME;
-
-    IF OLD.estado = 'CANCELADA' THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'La reserva está cancelada y no se puede modificar.';
-    END IF;
-
-    IF OLD.estado = 'PAGADA' AND NEW.estado = 'PENDIENTE' THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Una reserva pagada no puede volver a pendiente.';
-    END IF;
-
-    IF NEW.estado = 'CANCELADA' THEN
-        SELECT fechaHora INTO inicioSesion
-        FROM Sesiones WHERE id = OLD.sesionId;
-
-        IF NOW() > DATE_SUB(inicioSesion, INTERVAL 2 HOUR) THEN
-            SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Solo se puede cancelar con 2 horas de antelación (RN-003).';
-        END IF;
-    END IF;
 END //
 
 -- RN-009: Restricciones al añadir una butaca a una reserva
@@ -207,21 +226,6 @@ BEGIN
     IF butacaOcupada > 0 THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'La butaca ya está reservada para esta sesión (RN-009).';
-    END IF;
-END //
-
--- RI-007: Restricción de no quitar butacas de una reserva pendiente o pagada
-CREATE OR REPLACE TRIGGER reserva_sin_butacas BEFORE DELETE ON ReservaButacas
-FOR EACH ROW
-BEGIN
-    DECLARE estadoReserva VARCHAR(20);
-
-    SELECT estado INTO estadoReserva
-    FROM Reservas WHERE id = OLD.reservaId;
-
-    IF estadoReserva <> 'CANCELADA' THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'No se pueden quitar butacas de una reserva pendiente o pagada.';
     END IF;
 END //
 
