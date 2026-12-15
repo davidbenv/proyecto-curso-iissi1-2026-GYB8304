@@ -298,16 +298,14 @@ Ningún término no trivial.
 
 El espectador "McLovin" realiza una reserva de 4 butacas para la sesión de las 18:00 h de la película "Inception" en la Sala 1. El sistema calcula el importe aplicando un 10% de descuento (RN-004) y descuenta 4 asientos del total de butacas disponibles de la sesión.
 
-<img width="100%" alt="Escenario1 drawio" src="https://github.com/user-attachments/assets/dc168e96-72fb-4b41-9ea6-650935dfcee6" />
-
+<img width="3426" height="2850" alt="Escenario1" src="https://github.com/user-attachments/assets/b9c7f687-3584-43cd-a67a-484c91a8294f" />
 
 
 #### Escenario 2: Valoración de película y recálculo de nota media
 
 Dos espectadores ("McLovin" y "John Cena") emiten sus respectivas opiniones sobre la película "Inception". El sistema registra ambas valoraciones e invoca la propiedad derivada `Pelicula./notaMedia`, obteniendo un promedio de 4.5.
 
-
-<img width="100%" alt="Escenario2 drawio" src="https://github.com/user-attachments/assets/3b31a431-33fb-42d5-8125-66247775b5d6" />
+<img width="3306" height="2184" alt="Escenario2" src="https://github.com/user-attachments/assets/3b9387ed-46f3-4474-aed8-c22f1d035b2b" />
 
 
 - con descripción textual y diagrama de objetos UML.
