@@ -256,8 +256,8 @@
 | PA-14 | RN-007 | Sesión sin reservas | Eliminar la sesión | Se acepta |
 | PA-15 | RN-008 | "Inception" tiene sesiones programadas | Eliminar la película del catálogo | Se rechaza |
 | PA-16 | RN-008 | La Sala 3 no tiene sesiones programadas | Eliminar la sala | Se acepta junto con sus butacas |
-| PA-17 | RN-009 | Sesión futura con la butaca F5 libre | Reservar la butaca F5 | Se acepta con estado Pendiente |
-| PA-18 | RN-009 | La butaca F5 está en una reserva Pagada de esa sesión | Reservar la butaca F5 | Se rechaza |
+| PA-17 | RN-009 | Sesión futura con la butaca de la fila 6, número 5 libre | Reservar esa butaca | Se acepta con estado Pendiente |
+| PA-18 | RN-009 | La butaca de la fila 6, número 5 está en una reserva Pagada de esa sesión | Reservar esa butaca | Se rechaza |
 | PA-19 | RN-009 | La sesión ya ha comenzado | Reservar cualquier butaca | Se rechaza |
 
 ### 4.2. Mapa de historias de usuario (opcional)
@@ -355,7 +355,7 @@ Notación: las claves primarias se indican en **negrita** y las claves foráneas
 | **Artistas** | **id**, nombre, apellido, nacionalidad | |
 | **Participaciones** | ***peliculaId***, ***artistaId*** | *peliculaId* → Peliculas; *artistaId* → Artistas |
 | **Salas** | **id**, numero, capacidad, tipoPantalla | numero único; capacidad > 0 |
-| **Butacas** | **id**, *salaId*, fila, numero | *salaId* → Salas; (salaId, fila, numero) único; numero > 0 |
+| **Butacas** | **id**, *salaId*, fila, numero | *salaId* → Salas; (salaId, fila, numero) único; fila > 0; numero > 0 |
 | **Sesiones** | **id**, *peliculaId*, *salaId*, fechaHora, precio | *peliculaId* → Peliculas; *salaId* → Salas; precio ≥ 0 |
 | **Reservas** | **id**, codigo, *usuarioId*, *sesionId*, fechaCompra, estado | *usuarioId* → Usuarios; *sesionId* → Sesiones; codigo único; estado ∈ {Pendiente, Pagada, Cancelada} |
 | **ReservaButacas** | ***reservaId***, ***butacaId*** | *reservaId* → Reservas; *butacaId* → Butacas |
@@ -397,7 +397,7 @@ El modelo conceptual contiene la jerarquía **Usuario → Espectador | Administr
 | **CONST-01 UNIQUE Usuarios.email + CHECK formato email** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | **CONST-02 CHECK Peliculas.duracion > 0; ENUM clasificación y géneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | **CONST-03 UNIQUE Salas.numero; CHECK Salas.capacidad > 0** |  |  |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **CONST-04 UNIQUE Butacas(salaId, fila, numero); CHECK Butacas.numero > 0** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-04 UNIQUE Butacas(salaId, fila, numero); CHECK Butacas.fila > 0 y numero > 0** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |
 | **CONST-05 CHECK Sesiones.precio >= 0** |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |  |  |
 | **CONST-06 UNIQUE Reservas.codigo; ENUM estado** |  |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |  |
 | **CONST-07 PK compuesta ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
@@ -414,6 +414,9 @@ El modelo conceptual contiene la jerarquía **Usuario → Espectador | Administr
 | **TRIG-08 trg_reservabutacas_bu / bd (butacas inmutables)** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
 | **TRIG-09 trg_valoraciones_bi (solo espectadores)** | X |  |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
 | **FN-01 fn_precio_reserva (descuento de grupo)** |  |  |  |  | X | X | X |  |  |  |  | X |  |  |  |  |  |
+| **PROC-01 sp_eliminar_sesion (sesiones con reservas activas)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  | X |  |  |
+| **PROC-02 sp_eliminar_pelicula / sp_eliminar_sala (sesiones programadas)** |  | X |  | X |  | X |  |  |  |  |  |  |  |  |  | X |  |
+| **PROC-03 sp_crear_valoracion (una valoración por película)** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
 
 ## 9. Scripts
 

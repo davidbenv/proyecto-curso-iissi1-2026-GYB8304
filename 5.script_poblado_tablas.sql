@@ -1,88 +1,149 @@
+-- =============================================================
+-- 5. SCRIPT DE POBLADO DE TABLAS (datos de prueba)
+-- Los datos coinciden con los escenarios de prueba del README.
+-- Las sesiones se crean a partir de la fecha actual para que siempre
+-- sean futuras y se puedan reservar.
+-- =============================================================
+
 USE cine;
 
+-- -------------------------------------------------------------
+-- Usuarios (RI-001)
+-- -------------------------------------------------------------
 INSERT INTO Usuarios(email, password, nombre, apellido, fechaNacimiento, rol) VALUES
- ('admin@cine.es',      '$2y$10$hashDemoAdmin',    'Laura',  'Gómez Ruiz',   '1985-04-12', 'ADMINISTRADOR'),
- ('mclovin@correo.es',  '$2y$10$hashDemoMcLovin',  'McLovin','Fogell',       '2001-06-03', 'ESPECTADOR'),
- ('johncena@correo.es', '$2y$10$hashDemoJohnCena', 'John',   'Cena',        '1977-04-23', 'ESPECTADOR'),
- ('ana@correo.es',      '$2y$10$hashDemoAna',      'Ana',    'Martín Soto', '1998-11-30', 'ESPECTADOR');
+  ('admin@cine.es',      'admin1234',   'Laura',   'Gómez',  '1985-04-12', 'ADMINISTRADOR'),  -- id 1
+  ('mclovin@gmail.com',  'mclovin1234', 'McLovin', 'Fogell', '1991-06-03', 'ESPECTADOR'),     -- id 2
+  ('johncena@gmail.com', 'john1234',    'John',    'Cena',   '1977-04-23', 'ESPECTADOR'),     -- id 3
+  ('ana@gmail.com',      'ana1234',     'Ana',     'Martín', '1998-11-30', 'ESPECTADOR');     -- id 4
 
+-- -------------------------------------------------------------
+-- Artistas (RI-003)
+-- -------------------------------------------------------------
 INSERT INTO Artistas(nombre, apellido, nacionalidad) VALUES
- ('Christopher', 'Nolan',    'Reino Unido'),   -- 1
- ('Leonardo',    'DiCaprio', 'Estados Unidos'),-- 2
- ('Tom',         'Hanks',    'Estados Unidos'),-- 3
- ('Joaquin',     'Phoenix',  'Estados Unidos'),-- 4
- ('Jonah',       'Hill',     'Estados Unidos');-- 5
+  ('Christopher', 'Nolan',    'Británica'),       -- id 1
+  ('Leonardo',    'DiCaprio', 'Estadounidense'),  -- id 2
+  ('Tom',         'Hanks',    'Estadounidense'),  -- id 3
+  ('Joaquin',     'Phoenix',  'Estadounidense'),  -- id 4
+  ('Jonah',       'Hill',     'Estadounidense');  -- id 5
 
-CALL sp_crear_pelicula('Inception',
-  'Un ladrón especializado en robar secretos del subconsciente recibe un encargo imposible.',
-  148, '+12', 'Ciencia ficción', 1);
-CALL sp_crear_pelicula('Toy Story',
-  'Los juguetes de Andy cobran vida cuando nadie los ve.',
-  81, 'TP', 'Animación', 3);
-CALL sp_crear_pelicula('Superbad',
-  'Dos amigos intentan conseguir alcohol para una fiesta antes de acabar el instituto.',
-  113, '+16', 'Comedia', 5);
-CALL sp_crear_pelicula('Joker',
-  'Un humorista fracasado se transforma en un criminal en Gotham.',
-  122, '+16', 'Drama', 4);
+-- -------------------------------------------------------------
+-- Películas (RF-05): cada una con un género y un artista
+-- -------------------------------------------------------------
+CALL sp_crear_pelicula('Inception', 'Extracción de secretos a través de sueños.',
+                       148, '+12', 'Ciencia ficción', 2);                          -- id 1
+CALL sp_crear_pelicula('Toy Story', 'Los juguetes de Andy cobran vida cuando nadie los ve.',
+                       81, 'TP', 'Animación', 3);                                  -- id 2
+CALL sp_crear_pelicula('Superbad', 'Dos amigos intentan conseguir alcohol para una fiesta.',
+                       113, '+16', 'Comedia', 5);                                  -- id 3
+CALL sp_crear_pelicula('Joker', 'Un humorista fracasado se convierte en un criminal en Gotham.',
+                       122, '+16', 'Drama', 4);                                    -- id 4
+
+-- Más géneros y artistas para algunas películas
+INSERT INTO PeliculasGeneros(peliculaId, genero) VALUES
+  (1, 'Acción'),
+  (2, 'Comedia');
+
+INSERT INTO Participaciones(peliculaId, artistaId) VALUES
+  (1, 1);
+
+-- -------------------------------------------------------------
+-- Salas con sus butacas (RF-11)
+-- -------------------------------------------------------------
+CALL sp_crear_sala(1, 100, 'IMAX 3D', 10, 10);   -- id 1: 10 filas x 10 butacas
+CALL sp_crear_sala(2, 60,  '2D',      6,  10);   -- id 2: 6 filas x 10 butacas
+CALL sp_crear_sala(3, 40,  '3D',      4,  10);   -- id 3: sin sesiones (para probar RF-12)
+
+-- -------------------------------------------------------------
+-- Sesiones (RF-02). @dia = dentro de 7 días
+-- -------------------------------------------------------------
+SET @dia = CURDATE() + INTERVAL 7 DAY;
+
+CALL sp_crear_sesion(1, 1, TIMESTAMP(@dia, '18:00:00'), 10.00);                     -- id 1: Inception, Sala 1
+CALL sp_crear_sesion(2, 1, TIMESTAMP(@dia, '21:00:00'), 7.00);                      -- id 2: Toy Story, Sala 1
+CALL sp_crear_sesion(3, 2, TIMESTAMP(@dia, '19:00:00'), 8.00);                      -- id 3: Superbad, Sala 2
+CALL sp_crear_sesion(1, 2, TIMESTAMP(@dia + INTERVAL 1 DAY, '17:00:00'), 11.00);    -- id 4: Inception, Sala 2
+CALL sp_crear_sesion(4, 2, TIMESTAMP(@dia + INTERVAL 1 DAY, '20:00:00'), 8.50);     -- id 5: Joker, Sala 2
+
+-- -------------------------------------------------------------
+-- Reservas (RF-08 y RF-09)
+-- -------------------------------------------------------------
+
+-- Escenario 1: McLovin reserva 4 butacas (fila 1, números 1 a 4) de la
+-- sesión 1 y la paga. Precio: 4 x 10,00 = 40,00 - 10 % = 36,00 (RN-004)
+CALL sp_crear_reserva(2, 1, @reserva1, @codigo1);
+CALL sp_anadir_butaca_reserva(@reserva1, 1, 1);
+CALL sp_anadir_butaca_reserva(@reserva1, 1, 2);
+CALL sp_anadir_butaca_reserva(@reserva1, 1, 3);
+CALL sp_anadir_butaca_reserva(@reserva1, 1, 4);
+CALL sp_pagar_reserva(@reserva1);
+
+-- Ana reserva 2 butacas de filas distintas de la misma sesión y la deja pendiente
+CALL sp_crear_reserva(4, 1, @reserva2, @codigo2);
+CALL sp_anadir_butaca_reserva(@reserva2, 2, 5);
+CALL sp_anadir_butaca_reserva(@reserva2, 3, 5);
+
+-- John reserva 2 butacas de Superbad y después la cancela
+CALL sp_crear_reserva(3, 3, @reserva3, @codigo3);
+CALL sp_anadir_butaca_reserva(@reserva3, 3, 1);
+CALL sp_anadir_butaca_reserva(@reserva3, 3, 2);
+CALL sp_cancelar_reserva(@reserva3);
+
+-- -------------------------------------------------------------
+-- Valoraciones (RF-14)
+-- -------------------------------------------------------------
+
+-- Escenario 2: McLovin y John valoran Inception (nota media 4,5)
+CALL sp_crear_valoracion(2, 1, 5, '¡Una obra maestra!');
+CALL sp_crear_valoracion(3, 1, 4, 'Muy buena pero algo confusa.');
+CALL sp_crear_valoracion(4, 2, 5, NULL);
+
+-- -------------------------------------------------------------
+-- Comprobaciones de los atributos derivados
+-- -------------------------------------------------------------
+SELECT fn_precio_reserva(1)      AS precioReserva1;      -- 36.00
+SELECT fn_butacas_disponibles(1) AS disponiblesSesion1;  -- 94 (100 - 4 - 2)
+SELECT fn_nota_media(1)          AS notaMediaInception;  -- 4.50
+SELECT fn_nota_media(4)          AS notaMediaJoker;      -- NULL (sin valoraciones)
 
 
-INSERT INTO PeliculasGeneros(peliculaId, genero)
-SELECT id, 'Acción' FROM Peliculas WHERE titulo = 'Inception';
-INSERT INTO PeliculasGeneros(peliculaId, genero)
-SELECT id, 'Comedia' FROM Peliculas WHERE titulo = 'Toy Story';
-INSERT INTO Participaciones(peliculaId, artistaId)
-SELECT id, 2 FROM Peliculas WHERE titulo = 'Inception';
+-- =============================================================
+-- PRUEBAS DE LAS REGLAS DE NEGOCIO (deben dar error)
+-- Quitar el comentario de cada línea para probarla.
+-- =============================================================
 
-CALL sp_crear_sala(1, 40, '2D',   4, 10);
-CALL sp_crear_sala(2, 30, 'IMAX', 3, 10);
+-- RN-001: Toy Story en la Sala 1 a las 20:00 se solapa con Inception (18:00 + 148 min + 15 min = 20:43)
+-- CALL sp_crear_sesion(2, 1, TIMESTAMP(@dia, '20:00:00'), 7.00);
 
-SET @dia = DATE_ADD(CURDATE(), INTERVAL 7 DAY);
-SET @p_incep    = (SELECT id FROM Peliculas WHERE titulo = 'Inception');
-SET @p_toy      = (SELECT id FROM Peliculas WHERE titulo = 'Toy Story');
-SET @p_superbad = (SELECT id FROM Peliculas WHERE titulo = 'Superbad');
-SET @p_joker    = (SELECT id FROM Peliculas WHERE titulo = 'Joker');
+-- RN-002: quinta sesión de Superbad el mismo día
+-- CALL sp_crear_sesion(3, 3, TIMESTAMP(@dia, '10:00:00'), 8.00);
+-- CALL sp_crear_sesion(3, 3, TIMESTAMP(@dia, '13:00:00'), 8.00);
+-- CALL sp_crear_sesion(3, 3, TIMESTAMP(@dia, '16:00:00'), 8.00);
+-- CALL sp_crear_sesion(3, 3, TIMESTAMP(@dia, '22:00:00'), 8.00);   -- esta es la quinta y falla
 
-CALL sp_programar_sesion(@p_incep, 1,
-                         TIMESTAMP(@dia, '18:00:00'), 9.50);
-CALL sp_programar_sesion(@p_toy, 1,
-                         TIMESTAMP(@dia, '21:00:00'), 7.00);
-CALL sp_programar_sesion(@p_superbad, 2,
-                         TIMESTAMP(@dia, '19:00:00'), 8.00);
-CALL sp_programar_sesion(@p_joker, 2,
-                         TIMESTAMP(DATE_ADD(@dia, INTERVAL 1 DAY), '20:00:00'), 8.50);
-CALL sp_programar_sesion(@p_incep, 2,
-                         TIMESTAMP(DATE_ADD(@dia, INTERVAL 1 DAY), '17:00:00'), 11.00);
+-- RN-003: cancelar una reserva de una sesión que empieza dentro de 1 hora
+-- CALL sp_crear_sesion(4, 3, NOW() + INTERVAL 1 HOUR, 8.00);
+-- CALL sp_crear_reserva(4, LAST_INSERT_ID(), @reservaPrueba, @codigoPrueba);
+-- CALL sp_anadir_butaca_reserva(@reservaPrueba, 1, 1);
+-- CALL sp_cancelar_reserva(@reservaPrueba);
 
-SET @u_mclovin = (SELECT id FROM Usuarios WHERE email = 'mclovin@correo.es');
-SET @u_john    = (SELECT id FROM Usuarios WHERE email = 'johncena@correo.es');
-SET @u_ana     = (SELECT id FROM Usuarios WHERE email = 'ana@correo.es');
-SET @s_incep   = (SELECT s.id FROM Sesiones s JOIN Peliculas p ON p.id = s.peliculaId
-                   WHERE p.titulo = 'Inception' AND s.salaId = 1);
-SET @butacas1  = (SELECT GROUP_CONCAT(id) FROM Butacas
-                   WHERE salaId = 1 AND fila = 'A' AND numero BETWEEN 1 AND 4);
+-- RN-005: puntuación mayor que 5
+-- CALL sp_crear_valoracion(4, 1, 6, 'Prueba');
 
-CALL sp_reservar(@u_mclovin, @s_incep, @butacas1, @cod1);
-SET @r1 = (SELECT id FROM Reservas WHERE codigo = @cod1);
-CALL sp_pagar_reserva(@r1);
+-- RN-006: añadir una butaca a la Sala 1, que ya tiene 100 (su capacidad)
+-- INSERT INTO Butacas(salaId, fila, numero) VALUES (1, 11, 1);
 
-SET @butacas2 = (SELECT GROUP_CONCAT(id) FROM Butacas
-                  WHERE salaId = 1 AND fila = 'B' AND numero BETWEEN 5 AND 6);
-CALL sp_reservar(@u_ana, @s_incep, @butacas2, @cod2);
+-- RN-007: eliminar la sesión 1, que tiene reservas pendientes y pagadas
+-- CALL sp_eliminar_sesion(1);
 
-SET @s_superbad = (SELECT s.id FROM Sesiones s JOIN Peliculas p ON p.id = s.peliculaId
-                    WHERE p.titulo = 'Superbad');
-SET @butacas3 = (SELECT GROUP_CONCAT(id) FROM Butacas
-                  WHERE salaId = 2 AND fila = 'C' AND numero BETWEEN 1 AND 2);
-CALL sp_reservar(@u_john, @s_superbad, @butacas3, @cod3);
-SET @r3 = (SELECT id FROM Reservas WHERE codigo = @cod3);
-CALL sp_cancelar_reserva(@r3);
+-- RN-008: eliminar Inception, que tiene sesiones programadas
+-- CALL sp_eliminar_pelicula(1);
 
-CALL sp_valorar(@u_mclovin, @p_incep, 5, 'Increíble, hay que verla dos veces.');
-CALL sp_valorar(@u_john,    @p_incep, 4, NULL);
-CALL sp_valorar(@u_ana, @p_toy, 5, 'Un clásico.');
+-- RN-009: reservar la butaca fila 1 número 1 de la sesión 1, que ya está reservada
+-- CALL sp_crear_reserva(3, 1, @reservaPrueba, @codigoPrueba);
+-- CALL sp_anadir_butaca_reserva(@reservaPrueba, 1, 1);
 
--- Comprobación rápida:
--- SELECT fn_nota_media(@p_incep);                -- 4.50
--- SELECT fn_precio_reserva(@r1);                 -- 34.20
--- SELECT fn_butacas_disponibles(@s_incep);       -- 34
+-- RI-008: John intenta valorar Inception por segunda vez
+-- CALL sp_crear_valoracion(3, 1, 3, 'Otra vez');
+
+-- Solo los espectadores pueden reservar: el administrador intenta reservar
+-- CALL sp_crear_reserva(1, 1, @reservaPrueba, @codigoPrueba);
