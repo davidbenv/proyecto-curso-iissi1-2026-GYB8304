@@ -62,45 +62,65 @@ Ningún término no trivial.
 - **Quiero:** Poder eliminar sesiones que estaban en cartelera (siempre que no tengan reservas pendientes o pagadas).
 - **Para:** Cancelar sesiones que no se vayan a proyectar en el cine.
 
-#### RF-04 Modificar sesiones de la cartelera
+#### RF-04 Consultar catálogo de películas
+- **Como:** Espectador
+- **Quiero:** Ver las películas del catálogo con su título, argumento, duración, clasificación por edad, géneros, artistas que participan y nota media.
+- **Para:** Decidir qué película quiero ver.
+
+#### RF-05 Añadir películas al catálogo
 - **Como:** Administrador
-- **Quiero:** Poder modificar la película, sala, fecha/hora o precio de una sesión existente (siempre que no tenga reservas pendientes o pagadas).
-- **Para:** Mantener actualizada la programación de la cartelera.
+- **Quiero:** Poder añadir películas al catálogo indicando al menos un género y una participación de artista.
+- **Para:** Ofrecer la mayor variedad de películas y estrenos sobre los que programar sesiones.
 
-#### RF-05 Reservar butacas
-- **Como:** Espectador
-- **Quiero:** Seleccionar una o varias butacas libres de una sesión futura y reservarlas, obteniendo un código de reserva único y el precio total.
-- **Para:** Asegurar mi asiento.
+#### RF-06 Eliminar películas del catálogo
+- **Como:** Administrador
+- **Quiero:** Poder eliminar películas del catálogo (siempre que no tengan sesiones programadas).
+- **Para:** Retirar las películas que ya no se vayan a proyectar en el cine.
 
-#### RF-06 Cancelar reserva
+#### RF-07 Consultar mis reservas
 - **Como:** Espectador
-- **Quiero:** Cancelar una reserva Pendiente o Pagada (respetando la antelación mínima de 2 horas).
+- **Quiero:** Ver mis reservas con su código, película, fecha y hora de la sesión, estado, butacas reservadas y precio total.
+- **Para:** Llevar el control de mis entradas.
+
+#### RF-08 Reservar butacas
+- **Como:** Espectador
+- **Quiero:** Poder seleccionar una o varias butacas libres de una sesión futura y reservarlas, obteniendo un código de reserva único y el precio total (con el descuento de grupo si corresponde), para pagarla posteriormente.
+- **Para:** Asegurar mi asiento en la sesión elegida.
+
+#### RF-09 Cancelar reservas
+- **Como:** Espectador
+- **Quiero:** Poder cancelar una reserva Pendiente o Pagada (siempre que falten al menos 2 horas para el inicio de la sesión).
 - **Para:** Liberar las butacas y anular la compra.
 
-#### RF-07 Pagar reserva
-- **Como:** Espectador
-- **Quiero:** Pagar una reserva Pendiente.
-- **Para:** Confirmar mis entradas.
+#### RF-10 Consultar salas
+- **Como:** Administrador
+- **Quiero:** Ver las salas del cine con su número, capacidad, tipo de pantalla y la fila y número de sus butacas.
+- **Para:** Saber qué salas dispone el cine y qué aforo tienen.
 
-#### RF-08 Valorar película
+#### RF-11 Añadir salas
+- **Como:** Administrador
+- **Quiero:** Poder añadir salas indicando su número, capacidad, tipo de pantalla y sus butacas (sin superar la capacidad de la sala).
+- **Para:** Disponer de salas configuradas donde programar sesiones.
+
+#### RF-12 Eliminar salas
+- **Como:** Administrador
+- **Quiero:** Poder eliminar salas del cine (siempre que no tengan sesiones programadas).
+- **Para:** Mantener actualizada la configuración física del cine.
+
+#### RF-13 Consultar valoraciones de una película
 - **Como:** Espectador
-- **Quiero:** Puntuar con un entero de 0 a 5 y comentar una película (una única vez por película).
+- **Quiero:** Ver las valoraciones de una película con su puntuación, comentario y fecha, junto con su nota media.
+- **Para:** Tener en cuenta la opinión de otros espectadores a la hora de elegir una película.
+
+#### RF-14 Añadir valoraciones
+- **Como:** Espectador
+- **Quiero:** Poder valorar una película con un entero de 0 a 5 y un comentario opcional (una única vez por película).
 - **Para:** Compartir mi opinión y que se actualice su nota media.
 
-#### RF-09 Consultar historial de reservas
+#### RF-15 Eliminar valoraciones
 - **Como:** Espectador
-- **Quiero:** Consultar mis reservas con su código, película, fecha, estado, número de butacas y precio total.
-- **Para:** Llevar el control de mis compras.
-
-#### RF-10 Añadir película al catálogo
-- **Como:** Administrador
-- **Quiero:** Dar de alta una película junto con al menos un género y una participación de artista.
-- **Para:** Ampliar el catálogo de películas disponibles para programar sesiones.
-
-#### RF-11 Crear sala con sus butacas
-- **Como:** Administrador
-- **Quiero:** Dar de alta una sala indicando su número, capacidad, tipo de pantalla y distribución de filas y butacas.
-- **Para:** Disponer de salas configuradas donde programar proyecciones.
+- **Quiero:** Poder eliminar una valoración que haya escrito.
+- **Para:** Retirar mi opinión y que se recalcule la nota media de la película.
 
 ### 4.1.1. Requisitos de información
 
@@ -190,27 +210,80 @@ Ningún término no trivial.
 - **Quiero:** Que se cumpla la siguiente regla de negocio: una sala no puede tener más butacas que su capacidad
 - **Para:** Mantener el control estricto del aforo
 
+#### RN-007 Eliminación de sesiones con reservas activas
+
+- **Como:** Administrador del cine
+- **Quiero:** Que se cumpla la siguiente regla de negocio: una sesión que tenga reservas Pendientes o Pagadas no puede eliminarse de la cartelera
+- **Para:** No dejar sin proyección a los espectadores que ya han reservado sus butacas
+
+#### RN-008 Eliminación de películas y salas con sesiones programadas
+
+- **Como:** Administrador del cine
+- **Quiero:** Que se cumpla la siguiente regla de negocio: no puede eliminarse una película del catálogo ni una sala del cine mientras tenga sesiones programadas
+- **Para:** Mantener la coherencia entre el catálogo, las salas y la cartelera
+
+#### RN-009 Reserva de butacas libres en sesiones futuras
+
+- **Como:** Administrador del cine
+- **Quiero:** Que se cumpla la siguiente regla de negocio: solo pueden reservarse butacas de sesiones que aún no hayan comenzado; cada butaca reservada debe pertenecer a la sala de la sesión y no puede estar incluida en otra reserva no cancelada de la misma sesión
+- **Para:** Evitar la sobreventa de asientos
+
+### 4.1.3. Pruebas de aceptación de reglas de negocio
+
+| Prueba | Regla | Situación de partida | Acción | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- |
+| PA-01 | RN-001 | La Sala 1 tiene una sesión de "Inception" (148 min) a las 18:00, que la ocupa hasta las 20:43 (148 min + 15 min de limpieza) | Añadir una sesión en la Sala 1 a las 20:45 | Se acepta |
+| PA-02 | RN-001 | Igual que PA-01 | Añadir una sesión en la Sala 1 a las 20:30 | Se rechaza por solapamiento |
+| PA-03 | RN-002 | "Inception" tiene 4 sesiones el 20/12/2026 | Añadir una quinta sesión el 20/12/2026 | Se rechaza |
+| PA-04 | RN-002 | Igual que PA-03 | Añadir una sesión el 21/12/2026 | Se acepta |
+| PA-05 | RN-003 | Reserva Pagada para una sesión que empieza a las 18:00 | Cancelarla a las 15:30 | Se acepta y las butacas quedan libres |
+| PA-06 | RN-003 | Igual que PA-05 | Cancelarla a las 16:30 | Se rechaza (faltan menos de 2 horas) |
+| PA-07 | RN-004 | Sesión con precio de 8,00 € | Reservar 4 butacas | Precio total: 28,80 € (32,00 € − 10 %) |
+| PA-08 | RN-004 | Igual que PA-07 | Reservar 3 butacas | Precio total: 24,00 € (sin descuento) |
+| PA-09 | RN-005 | El espectador no ha valorado "Inception" | Valorarla con un 4 | Se acepta |
+| PA-10 | RN-005 | Igual que PA-09 | Valorarla con un 6 o con un 3,5 | Se rechaza |
+| PA-11 | RN-006 | Ninguna | Añadir una sala de capacidad 50 con 50 butacas | Se acepta |
+| PA-12 | RN-006 | La Sala 1 tiene capacidad 100 y ya tiene 100 butacas | Añadir una butaca más a la Sala 1 | Se rechaza |
+| PA-13 | RN-007 | Sesión con una reserva Pagada | Eliminar la sesión | Se rechaza |
+| PA-14 | RN-007 | Sesión sin reservas | Eliminar la sesión | Se acepta |
+| PA-15 | RN-008 | "Inception" tiene sesiones programadas | Eliminar la película del catálogo | Se rechaza |
+| PA-16 | RN-008 | La Sala 3 no tiene sesiones programadas | Eliminar la sala | Se acepta junto con sus butacas |
+| PA-17 | RN-009 | Sesión futura con la butaca F5 libre | Reservar la butaca F5 | Se acepta con estado Pendiente |
+| PA-18 | RN-009 | La butaca F5 está en una reserva Pagada de esa sesión | Reservar la butaca F5 | Se rechaza |
+| PA-19 | RN-009 | La sesión ya ha comenzado | Reservar cualquier butaca | Se rechaza |
+
 ### 4.2. Mapa de historias de usuario (opcional)
-| 1. Exploración y Ficha | 2. Reserva y Compras | 3. Feedback | 4. Administración |
-| :--- | :--- | :--- | :--- |
-| • **[RI01]** Consultar cartelera y sesiones<br><br>• **[RI02]** Consultar detalle reparto y película | • **[RF01]** Reservar y comprar entradas<br><br>• **[RI03]** Consultar historial de reservas<br><br>• **[RF03]** Solicitar cancelación | • **[RF04]** Registrar valoración | • **[RF02]** Programar sesiones en salas |
+
+| 1. Gestión de Sesiones | 2. Gestión del Catálogo | 3. Gestión de Entradas | 4. Gestión de Salas | 5. Gestión de Valoraciones |
+| :--- | :--- | :--- | :--- | :--- |
+| • **[RF-01]** Consultar cartelera<br><br>• **[RF-02]** Añadir sesiones<br><br>• **[RF-03]** Eliminar sesiones | • **[RF-04]** Consultar catálogo de películas<br><br>• **[RF-05]** Añadir películas<br><br>• **[RF-06]** Eliminar películas | • **[RF-07]** Consultar mis reservas<br><br>• **[RF-08]** Reservar butacas<br><br>• **[RF-09]** Cancelar reservas | • **[RF-10]** Consultar salas<br><br>• **[RF-11]** Añadir salas<br><br>• **[RF-12]** Eliminar salas | • **[RF-13]** Consultar valoraciones<br><br>• **[RF-14]** Añadir valoraciones<br><br>• **[RF-15]** Eliminar valoraciones |
 
 ### 4.3. Requisitos no funcionales (opcional)
 
-#### RNF 01. Tiempo de respuesta del mapa de la sala
-**Historia de usuario:** Como cliente del cine quiero que el plano visual interactivo de la sala cargue en menos de 2 segundos para poder seleccionar mis butacas de forma fluida y sin interrupciones.
+#### RNF-01 Tiempo de respuesta del mapa de la sala
+- **Como:** Espectador
+- **Quiero:** Que las butacas libres de una sesión se muestren en menos de 2 segundos al consultar la cartelera (RF-01) y al reservar (RF-08).
+- **Para:** Seleccionar mis butacas de forma fluida y sin interrupciones.
 
-#### RNF 02. Cifrado y seguridad en las transacciones
-**Historia de usuario:** Como cliente registrado quiero que mis credenciales de acceso y mis datos de pago se procesen mediante protocolos de comunicación segura (HTTPS/TLS) y algoritmos de cifrado para garantizar la confidencialidad y la protección de mi información personal y bancaria.
+#### RNF-02 Seguridad de las credenciales y los pagos
+- **Como:** Espectador
+- **Quiero:** Que mis credenciales de acceso y los datos de pago de mis reservas (RF-08) se transmitan mediante protocolos seguros (HTTPS/TLS) y que mi contraseña se almacene cifrada.
+- **Para:** Garantizar la confidencialidad de mi información personal y bancaria.
 
-#### RNF 03. Alta disponibilidad de la plataforma
-**Historia de usuario:** Como cliente del cine quiero que la plataforma web presente una disponibilidad del 99.9% del tiempo para poder adquirir entradas a cualquier hora del día, especialmente durante días de gran afluencia o preventa de estrenos.
+#### RNF-03 Alta disponibilidad de la plataforma
+- **Como:** Espectador
+- **Quiero:** Que la plataforma web esté disponible el 99,9 % del tiempo.
+- **Para:** Poder consultar la cartelera y reservar butacas a cualquier hora, especialmente en días de estreno.
 
-#### RNF 04. Diseños adaptativos (Responsive Design)
-**Historia de usuario:** Como usuario móvil quiero disponer de una interfaz gráfica que se adapte automáticamente al tamaño de pantalla de cualquier dispositivo (Smartphone, Tablet o PC) para navegar y comprar entradas de forma intuitiva independientemente del equipo utilizado.
+#### RNF-04 Diseño adaptativo
+- **Como:** Espectador
+- **Quiero:** Que la interfaz se adapte automáticamente al tamaño de pantalla de cualquier dispositivo (móvil, tableta u ordenador).
+- **Para:** Consultar la cartelera, reservar y valorar películas desde cualquier dispositivo.
 
-#### RNF 05. Escalabilidad ante picos de demanda
-**Historia de usuario:** Como gestor del cine quiero que la infraestructura de software sea capaz de soportar hasta 1.000 usuarios concurrentes de forma simultánea para prevenir caídas o degradaciones del servicio durante el lanzamiento de películas muy esperadas.
+#### RNF-05 Escalabilidad ante picos de demanda
+- **Como:** Administrador
+- **Quiero:** Que el sistema soporte hasta 1.000 usuarios concurrentes sin que dos reservas simultáneas obtengan la misma butaca (RN-009).
+- **Para:** Evitar caídas y sobreventas durante el lanzamiento de películas muy esperadas.
 
 ## 5. Modelo conceptual
 
@@ -223,7 +296,7 @@ Ningún término no trivial.
 
 #### Escenario 1: Reserva de grupo con descuento e integración de aforo
 
-El espectador "McLovin" realiza una reserva de 4 butacas para la sesión de las 18:00 h de la película "Inception" en la Sala 1. El sistema calcula el importe aplicando un 10% de descuento (R.N.004) y descuenta 4 asientos del total de butacas disponibles de la sesión.
+El espectador "McLovin" realiza una reserva de 4 butacas para la sesión de las 18:00 h de la película "Inception" en la Sala 1. El sistema calcula el importe aplicando un 10% de descuento (RN-004) y descuenta 4 asientos del total de butacas disponibles de la sesión.
 
 <img width="100%" alt="Escenario1 drawio" src="https://github.com/user-attachments/assets/dc168e96-72fb-4b41-9ea6-650935dfcee6" />
 
@@ -241,29 +314,27 @@ Dos espectadores ("McLovin" y "John Cena") emiten sus respectivas opiniones sobr
 
 ## 6. Matrices de trazabilidad
 
-- Matriz de trazabilidad entre los elementos del modelo conceptual y los requisitos.
+- Matriz de trazabilidad entre los elementos del modelo conceptual y los requisitos de información y reglas de negocio.
 
-|       | Usuario    | Pelicula   | Artista    | Sala/Butaca| Sesión     | Reserva    | Valoración | 
-|:------|:-----------|:-----------|:-----------|:-----------|:-----------|:-----------|:-----------|
-| RI-1  | X          |            |            |            |            |            |            |
-| RI-2  |            | X          |            |            |            |            |            |
-| RI-3  |            | X          | X          |            |            |            |            |
-| RI-4  |            |            |            | X          |            |            |            |
-| RI-5  |            |            |            | X          |            |            |            |
-| RI-6  |            | X          |            | X          | X          |            |            |
-| RI-7  | X          |            |            | X          | X          | X          |            |
-| RI-8  | X          | X          |            |            |            |            | X          |
-| RF.1  | X          | X          |            | X          | X          | X          |            |
-| RF-2  | X          |            |            | X          | X          | X          |            |
-| RF-3  | X          |            |            |            | X          | X          |            |
-| RF-4  | X          |            |            |            |            | X          |            |
-| RF-5  | X          | X          |            |            |            |            | X          |
-| RF-6  | X          | X          |            | X          | X          | X          |            |
-| RN-1  |            | X          |            | X          | X          |            |            |
-| RN-2  |            | X          |            |            | X          |            |            |
-| RN-3  |            |            |            |            | X          | X          |            |
-| RN-4  |            |            |            |            | X          | X          |            |
-| RN-5  |            |            |            |            |            |            | X          |
+|        | Usuario    | Pelicula   | Artista    | Sala/Butaca| Sesión     | Reserva    | Valoración | 
+|:-------|:-----------|:-----------|:-----------|:-----------|:-----------|:-----------|:-----------|
+| RI-001 | X          |            |            |            |            |            |            |
+| RI-002 |            | X          |            |            |            |            |            |
+| RI-003 |            | X          | X          |            |            |            |            |
+| RI-004 |            |            |            | X          |            |            |            |
+| RI-005 |            |            |            | X          |            |            |            |
+| RI-006 |            | X          |            | X          | X          |            |            |
+| RI-007 | X          |            |            | X          | X          | X          |            |
+| RI-008 | X          | X          |            |            |            |            | X          |
+| RN-001 |            | X          |            | X          | X          |            |            |
+| RN-002 |            | X          |            |            | X          |            |            |
+| RN-003 |            |            |            |            | X          | X          |            |
+| RN-004 |            |            |            | X          | X          | X          |            |
+| RN-005 |            |            |            |            |            |            | X          |
+| RN-006 |            |            |            | X          |            |            |            |
+| RN-007 |            |            |            |            | X          | X          |            |
+| RN-008 |            | X          |            | X          | X          |            |            |
+| RN-009 |            |            |            | X          | X          | X          |            |
 
 
 -- fin entregable 2 --
@@ -298,38 +369,39 @@ El modelo conceptual contiene la jerarquía **Usuario → Espectador | Administr
 - Restricciones sobre el MC / Elementos del modelo tecnológico (SQL) (Triggers, checks, etc.)
 - Incluir Reglas de negocio — Constraints/Triggers en las matrices de trazabilidad para el entregable 3
 
-| | Usuario | Película | Artista | Sala | Butaca | Sesión | Reserva | Valoración | RN-001 | RN-002 | RN-003 | RN-004 | RN-005 | RN-006 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **TABLA-01 Usuarios** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-02 Peliculas** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-03 PeliculasGeneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-04 Artistas** |  |  | X |  |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-05 Participaciones** |  | X | X |  |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-06 Salas** |  |  |  | X |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-07 Butacas** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |
-| **TABLA-08 Sesiones** |  | X |  | X |  | X |  |  |  |  |  |  |  |  |
-| **TABLA-09 Reservas** | X |  |  |  |  | X | X |  |  |  |  |  |  |  |
-| **TABLA-10 ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |
-| **TABLA-11 Valoraciones** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |
-| **CONST-01 UNIQUE Usuarios.email + CHECK formato email** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **CONST-02 CHECK Peliculas.duracion > 0; ENUM clasificación y géneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |
-| **CONST-03 UNIQUE Salas.numero; CHECK Salas.capacidad > 0** |  |  |  | X |  |  |  |  |  |  |  |  |  |  |
-| **CONST-04 UNIQUE Butacas(salaId, fila, numero)** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |
-| **CONST-05 CHECK Sesiones.precio >= 0** |  |  |  |  |  | X |  |  |  |  |  |  |  |  |
-| **CONST-06 UNIQUE Reservas.codigo; ENUM estado** |  |  |  |  |  |  | X |  |  |  |  |  |  |  |
-| **CONST-07 PK compuesta ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |
-| **CONST-08 CHECK Valoraciones.puntuacion BETWEEN 0 AND 5** |  |  |  |  |  |  |  | X |  |  |  |  | X |  |
-| **CONST-09 UNIQUE Valoraciones(usuarioId, peliculaId)** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |
-| **TRIG-01 trg_usuarios_bi / bu (fecha de nacimiento no futura)** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TRIG-02 trg_butacas_bi / trg_salas_bu (aforo)** |  |  |  | X | X |  |  |  |  |  |  |  |  | X |
-| **TRIG-03 trg_sesiones_bi / bu → sp_validar_sesion** |  | X |  | X |  | X |  |  | X | X |  |  |  |  |
-| **TRIG-04 trg_sesiones_bu / bd (sesiones con reservas activas)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  |
-| **TRIG-05 trg_reservas_bi (espectador, sesión futura, estado inicial)** | X |  |  |  |  | X | X |  |  |  |  |  |  |  |
-| **TRIG-06 trg_reservas_bu (transiciones de estado y antelación)** |  |  |  |  |  | X | X |  |  |  | X |  |  |  |
-| **TRIG-07 trg_reservabutacas_bi (butaca de la sala y no ocupada)** |  |  |  | X | X | X | X |  |  |  |  |  |  |  |
-| **TRIG-08 trg_reservabutacas_bu / bd (butacas inmutables)** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |
-| **TRIG-09 trg_valoraciones_bi (solo espectadores)** | X |  |  |  |  |  |  | X |  |  |  |  |  |  |
-| **FN-01 fn_precio_reserva (descuento de grupo)** |  |  |  |  | X | X | X |  |  |  |  | X |  |  |
+| | Usuario | Película | Artista | Sala | Butaca | Sesión | Reserva | Valoración | RN-001 | RN-002 | RN-003 | RN-004 | RN-005 | RN-006 | RN-007 | RN-008 | RN-009 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **TABLA-01 Usuarios** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-02 Peliculas** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-03 PeliculasGeneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-04 Artistas** |  |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-05 Participaciones** |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-06 Salas** |  |  |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-07 Butacas** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-08 Sesiones** |  | X |  | X |  | X |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-09 Reservas** | X |  |  |  |  | X | X |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-10 ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-11 Valoraciones** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
+| **CONST-01 UNIQUE Usuarios.email + CHECK formato email** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-02 CHECK Peliculas.duracion > 0; ENUM clasificación y géneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-03 UNIQUE Salas.numero; CHECK Salas.capacidad > 0** |  |  |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-04 UNIQUE Butacas(salaId, fila, numero)** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-05 CHECK Sesiones.precio >= 0** |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-06 UNIQUE Reservas.codigo; ENUM estado** |  |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |  |
+| **CONST-07 PK compuesta ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
+| **CONST-08 CHECK Valoraciones.puntuacion BETWEEN 0 AND 5** |  |  |  |  |  |  |  | X |  |  |  |  | X |  |  |  |  |
+| **CONST-09 UNIQUE Valoraciones(usuarioId, peliculaId)** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
+| **CONST-10 FK Sesiones → Peliculas / Salas ON DELETE RESTRICT** |  | X |  | X |  | X |  |  |  |  |  |  |  |  |  | X |  |
+| **TRIG-01 trg_usuarios_bi / bu (fecha de nacimiento no futura)** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TRIG-02 trg_butacas_bi / trg_salas_bu (aforo)** |  |  |  | X | X |  |  |  |  |  |  |  |  | X |  |  |  |
+| **TRIG-03 trg_sesiones_bi / bu → sp_validar_sesion** |  | X |  | X |  | X |  |  | X | X |  |  |  |  |  |  |  |
+| **TRIG-04 trg_sesiones_bu / bd (sesiones con reservas activas)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  | X |  |  |
+| **TRIG-05 trg_reservas_bi (espectador, sesión futura, estado inicial)** | X |  |  |  |  | X | X |  |  |  |  |  |  |  |  |  | X |
+| **TRIG-06 trg_reservas_bu (transiciones de estado y antelación)** |  |  |  |  |  | X | X |  |  |  | X |  |  |  |  |  |  |
+| **TRIG-07 trg_reservabutacas_bi (butaca de la sala y no ocupada)** |  |  |  | X | X | X | X |  |  |  |  |  |  |  |  |  | X |
+| **TRIG-08 trg_reservabutacas_bu / bd (butacas inmutables)** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
+| **TRIG-09 trg_valoraciones_bi (solo espectadores)** | X |  |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
+| **FN-01 fn_precio_reserva (descuento de grupo)** |  |  |  |  | X | X | X |  |  |  |  | X |  |  |  |  |  |
 
 -- fin entregable 3 --
 
