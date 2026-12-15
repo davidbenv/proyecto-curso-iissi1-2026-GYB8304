@@ -428,11 +428,16 @@ END//
 CREATE PROCEDURE crear_valoracion(
     IN p_espectadorId INT,
     IN p_peliculaId INT,
-    IN p_puntuacion INT,
+    IN p_puntuacion DECIMAL(10, 2),
     IN p_comentario TEXT
 )
 BEGIN
     DECLARE v_numeroValoraciones INT;
+
+    -- RN-005: la puntuación debe ser un número entero (si no, 3.5 se redondearía a 4)
+    IF p_puntuacion <> FLOOR(p_puntuacion) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La puntuación debe ser un número entero de 0 a 5 (RN-005).';
+    END IF;
 
     -- RI-008: un espectador solo puede valorar una vez cada película
     SELECT COUNT(*) INTO v_numeroValoraciones
