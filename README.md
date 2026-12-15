@@ -289,7 +289,7 @@ Ningún término no trivial.
 
 ### 5.1. Diagramas de clases UML
 
-<img width="100%" alt="Modelado_conceptual_proyecto drawio" src="https://github.com/user-attachments/assets/5c12bf50-b7bf-4f7d-bea6-d13e1283b02e" />
+<img width="100%" alt="Modelo Conceptual" src="https://github.com/user-attachments/assets/9a0e8b80-b910-4240-b315-3c0c69ccbe66" />
 
 
 ### 5.2. Escenarios de prueba
