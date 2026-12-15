@@ -1,6 +1,6 @@
 # Gestión reservas de Cine
 
-## Miembros del grupo L7-XXX-X (sustituir)
+## Miembros del grupo L7-Grupo 1-X (sustituir)
 
 1. Benítez Villarejo, David
 1. Núñez Muñoz, Iker
