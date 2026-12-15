@@ -308,8 +308,6 @@ Dos espectadores ("McLovin" y "John Cena") emiten sus respectivas opiniones sobr
 <img width="3306" height="2184" alt="Escenario2" src="https://github.com/user-attachments/assets/3b9387ed-46f3-4474-aed8-c22f1d035b2b" />
 
 
-- con descripción textual y diagrama de objetos UML.
-
 ## 6. Matrices de trazabilidad
 
 - Matriz de trazabilidad entre los elementos del modelo conceptual y los requisitos de información y reglas de negocio.
