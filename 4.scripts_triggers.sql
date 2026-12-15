@@ -1,37 +1,46 @@
--- Script de creación de triggers
-
 DELIMITER //
 
--- ============================================================
--- USUARIOS
--- ============================================================
-
--- RI-001: La fecha de nacimiento no puede ser futura
+-- RI-001: Restricción de fecha de nacimiento no futura en Usuarios
 CREATE OR REPLACE TRIGGER usuario_fecha_nacimiento BEFORE INSERT ON Usuarios
 FOR EACH ROW
 BEGIN
     IF NEW.fechaNacimiento > CURDATE() THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RI-001: La fecha de nacimiento no puede ser futura.';
+        SET MESSAGE_TEXT = 'La fecha de nacimiento no puede ser futura.';
     END IF;
-END//
+END //
 
--- RI-001: Lo mismo al modificar un usuario
-CREATE OR REPLACE TRIGGER usuario_fecha_nacimiento_update BEFORE UPDATE ON Usuarios
+-- RI-001: Jerarquía disjunta, un espectador no puede ser también administrador
+CREATE OR REPLACE TRIGGER espectador_no_administrador BEFORE INSERT ON Espectadores
 FOR EACH ROW
 BEGIN
-    IF NEW.fechaNacimiento > CURDATE() THEN
+    DECLARE esAdministrador INT;
+
+    SELECT COUNT(*) INTO esAdministrador
+    FROM Administradores WHERE usuarioId = NEW.usuarioId;
+
+    IF esAdministrador > 0 THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RI-001: La fecha de nacimiento no puede ser futura.';
+        SET MESSAGE_TEXT = 'El usuario ya es administrador y no puede ser espectador.';
     END IF;
-END//
+END //
 
+-- RI-001: Jerarquía disjunta, un administrador no puede ser también espectador
+CREATE OR REPLACE TRIGGER administrador_no_espectador BEFORE INSERT ON Administradores
+FOR EACH ROW
+BEGIN
+    DECLARE esEspectador INT;
 
--- ============================================================
--- SALAS Y BUTACAS
--- ============================================================
+    SELECT COUNT(*) INTO esEspectador
+    FROM Espectadores WHERE usuarioId = NEW.usuarioId;
 
--- RN-006: Una sala no puede tener más butacas que su capacidad
+    IF esEspectador > 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'El usuario ya es espectador y no puede ser administrador.';
+    END IF;
+END //
+
+-- RN-006: Restricción de aforo, una sala no puede tener más butacas que su capacidad
 CREATE OR REPLACE TRIGGER aforo_sala_butacas BEFORE INSERT ON Butacas
 FOR EACH ROW
 BEGIN
@@ -46,11 +55,11 @@ BEGIN
 
     IF numeroButacas >= capacidadSala THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RN-006: La sala ya tiene tantas butacas como su capacidad.';
+        SET MESSAGE_TEXT = 'La sala ya tiene tantas butacas como su capacidad (RN-006).';
     END IF;
-END//
+END //
 
--- RN-006: No se puede bajar la capacidad de una sala por debajo de sus butacas
+-- RN-006: Restricción de aforo al modificar la capacidad de una sala
 CREATE OR REPLACE TRIGGER aforo_sala_capacidad BEFORE UPDATE ON Salas
 FOR EACH ROW
 BEGIN
@@ -61,25 +70,19 @@ BEGIN
 
     IF NEW.capacidad < numeroButacas THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RN-006: La capacidad no puede ser menor que el número de butacas.';
+        SET MESSAGE_TEXT = 'La capacidad no puede ser menor que el número de butacas (RN-006).';
     END IF;
-END//
+END //
 
-
--- ============================================================
--- SESIONES
--- ============================================================
-
--- RN-001 y RN-002: Comprobaciones al añadir una sesión (RF-02)
+-- RN-001 y RN-002: Restricciones al añadir una sesión
 CREATE OR REPLACE TRIGGER validar_nueva_sesion BEFORE INSERT ON Sesiones
 FOR EACH ROW
 BEGIN
     CALL validar_sesion(NEW.salaId, NEW.peliculaId, NEW.fechaHora, 0);
-END//
+END //
 
--- RN-001 y RN-002: Comprobaciones al modificar una sesión.
--- Además no se deja modificar una sesión con reservas activas, para no dejar
--- reservas con butacas de otra sala o con otro horario.
+-- RN-001 y RN-002: Restricciones al modificar una sesión
+-- (tampoco se deja modificar una sesión con reservas pendientes o pagadas)
 CREATE OR REPLACE TRIGGER validar_modificacion_sesion BEFORE UPDATE ON Sesiones
 FOR EACH ROW
 BEGIN
@@ -96,9 +99,9 @@ BEGIN
     END IF;
 
     CALL validar_sesion(NEW.salaId, NEW.peliculaId, NEW.fechaHora, OLD.id);
-END//
+END //
 
--- RN-007: No se puede eliminar una sesión con reservas pendientes o pagadas (RF-03)
+-- RN-007: Restricción de no eliminar sesiones con reservas pendientes o pagadas
 CREATE OR REPLACE TRIGGER sesion_con_reservas_activas BEFORE DELETE ON Sesiones
 FOR EACH ROW
 BEGIN
@@ -111,69 +114,45 @@ BEGIN
 
     IF reservasActivas > 0 THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RN-007: La sesión tiene reservas pendientes o pagadas.';
+        SET MESSAGE_TEXT = 'La sesión tiene reservas pendientes o pagadas (RN-007).';
     END IF;
-END//
+END //
 
-
--- ============================================================
--- RESERVAS
--- ============================================================
-
--- RF-08 y RN-009: Comprobaciones al crear una reserva
---   - solo puede hacerla un espectador
---   - la sesión no puede haber empezado
---   - la reserva empieza siempre como Pendiente y con la fecha actual
+-- RN-009: Restricción de reservar solo en sesiones que no han empezado
+-- (además la reserva empieza siempre como PENDIENTE)
 CREATE OR REPLACE TRIGGER validar_nueva_reserva BEFORE INSERT ON Reservas
 FOR EACH ROW
 BEGIN
-    DECLARE rolUsuario VARCHAR(20);
     DECLARE inicioSesion DATETIME;
-
-    SELECT rol INTO rolUsuario
-    FROM Usuarios WHERE id = NEW.usuarioId;
-
-    IF rolUsuario <> 'ESPECTADOR' THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RF-08: Solo los espectadores pueden hacer reservas.';
-    END IF;
 
     SELECT fechaHora INTO inicioSesion
     FROM Sesiones WHERE id = NEW.sesionId;
 
     IF inicioSesion <= NOW() THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RN-009: Solo se puede reservar en sesiones que no han empezado.';
+        SET MESSAGE_TEXT = 'Solo se puede reservar en sesiones que no han empezado (RN-009).';
     END IF;
 
     SET NEW.estado = 'PENDIENTE';
-    SET NEW.fechaCompra = NOW();
-END//
+END //
 
--- RF-08, RF-09 y RN-003: Comprobaciones al modificar una reserva
---   - solo se puede cambiar el estado
+-- RN-003: Restricciones en el cambio de estado de una reserva
 --   - una reserva cancelada no se puede modificar
 --   - una reserva pagada no puede volver a pendiente
---   - para cancelar deben faltar al menos 2 horas para la sesión (RN-003)
+--   - para cancelar deben faltar al menos 2 horas para la sesión
 CREATE OR REPLACE TRIGGER validar_cambio_estado_reserva BEFORE UPDATE ON Reservas
 FOR EACH ROW
 BEGIN
     DECLARE inicioSesion DATETIME;
 
-    IF NEW.codigo <> OLD.codigo OR NEW.usuarioId <> OLD.usuarioId
-       OR NEW.sesionId <> OLD.sesionId OR NEW.fechaCompra <> OLD.fechaCompra THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RI-007: De una reserva solo se puede modificar el estado.';
-    END IF;
-
     IF OLD.estado = 'CANCELADA' THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RF-09: La reserva está cancelada y no se puede modificar.';
+        SET MESSAGE_TEXT = 'La reserva está cancelada y no se puede modificar.';
     END IF;
 
     IF OLD.estado = 'PAGADA' AND NEW.estado = 'PENDIENTE' THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RF-08: Una reserva pagada no puede volver a pendiente.';
+        SET MESSAGE_TEXT = 'Una reserva pagada no puede volver a pendiente.';
     END IF;
 
     IF NEW.estado = 'CANCELADA' THEN
@@ -182,17 +161,12 @@ BEGIN
 
         IF NOW() > DATE_SUB(inicioSesion, INTERVAL 2 HOUR) THEN
             SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'RN-003: Solo se puede cancelar con 2 horas de antelación.';
+            SET MESSAGE_TEXT = 'Solo se puede cancelar con 2 horas de antelación (RN-003).';
         END IF;
     END IF;
-END//
+END //
 
-
--- ============================================================
--- BUTACAS DE LAS RESERVAS
--- ============================================================
-
--- RN-009: Comprobaciones al añadir una butaca a una reserva
+-- RN-009: Restricciones al añadir una butaca a una reserva
 --   - la reserva tiene que estar pendiente
 --   - la butaca tiene que ser de la sala de la sesión
 --   - la butaca no puede estar en otra reserva no cancelada de la misma sesión
@@ -212,7 +186,7 @@ BEGIN
 
     IF estadoReserva <> 'PENDIENTE' THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RF-08: Solo se pueden añadir butacas a reservas pendientes.';
+        SET MESSAGE_TEXT = 'Solo se pueden añadir butacas a reservas pendientes.';
     END IF;
 
     SELECT salaId INTO salaButaca
@@ -220,7 +194,7 @@ BEGIN
 
     IF salaButaca <> salaSesion THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RN-009: La butaca no es de la sala de la sesión.';
+        SET MESSAGE_TEXT = 'La butaca no es de la sala de la sesión (RN-009).';
     END IF;
 
     SELECT COUNT(*) INTO butacaOcupada
@@ -232,19 +206,11 @@ BEGIN
 
     IF butacaOcupada > 0 THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RN-009: La butaca ya está reservada para esta sesión.';
+        SET MESSAGE_TEXT = 'La butaca ya está reservada para esta sesión (RN-009).';
     END IF;
-END//
+END //
 
--- RI-007: Las butacas de una reserva no se cambian (hay que cancelar y reservar otra vez)
-CREATE OR REPLACE TRIGGER butacas_reserva_inmutables BEFORE UPDATE ON ReservaButacas
-FOR EACH ROW
-BEGIN
-    SIGNAL SQLSTATE '45000'
-    SET MESSAGE_TEXT = 'RI-007: Las butacas de una reserva no se pueden modificar.';
-END//
-
--- RI-007: No se pueden quitar butacas de una reserva activa
+-- RI-007: Restricción de no quitar butacas de una reserva pendiente o pagada
 CREATE OR REPLACE TRIGGER reserva_sin_butacas BEFORE DELETE ON ReservaButacas
 FOR EACH ROW
 BEGIN
@@ -255,28 +221,8 @@ BEGIN
 
     IF estadoReserva <> 'CANCELADA' THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RI-007: No se pueden quitar butacas de una reserva activa.';
+        SET MESSAGE_TEXT = 'No se pueden quitar butacas de una reserva pendiente o pagada.';
     END IF;
-END//
-
-
--- ============================================================
--- VALORACIONES
--- ============================================================
-
--- RI-008 y RF-14: Solo los espectadores pueden valorar películas
-CREATE OR REPLACE TRIGGER valoracion_solo_espectadores BEFORE INSERT ON Valoraciones
-FOR EACH ROW
-BEGIN
-    DECLARE rolUsuario VARCHAR(20);
-
-    SELECT rol INTO rolUsuario
-    FROM Usuarios WHERE id = NEW.usuarioId;
-
-    IF rolUsuario <> 'ESPECTADOR' THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RF-14: Solo los espectadores pueden valorar películas.';
-    END IF;
-END//
+END //
 
 DELIMITER ;
