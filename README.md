@@ -256,8 +256,8 @@
 | PA-14 | RN-007 | Sesión sin reservas | Eliminar la sesión | Se acepta |
 | PA-15 | RN-008 | "Inception" tiene sesiones programadas | Eliminar la película del catálogo | Se rechaza |
 | PA-16 | RN-008 | La Sala 3 no tiene sesiones programadas | Eliminar la sala | Se acepta junto con sus butacas |
-| PA-17 | RN-009 | Sesión futura con la butaca F5 libre | Reservar la butaca F5 | Se acepta con estado Pendiente |
-| PA-18 | RN-009 | La butaca F5 está en una reserva Pagada de esa sesión | Reservar la butaca F5 | Se rechaza |
+| PA-17 | RN-009 | Sesión futura con la butaca de la fila 6, número 5 libre | Reservar esa butaca | Se acepta con estado Pendiente |
+| PA-18 | RN-009 | La butaca de la fila 6, número 5 está en una reserva Pagada de esa sesión | Reservar esa butaca | Se rechaza |
 | PA-19 | RN-009 | La sesión ya ha comenzado | Reservar cualquier butaca | Se rechaza |
 
 ### 4.2. Mapa de historias de usuario (opcional)
@@ -345,75 +345,100 @@ Dos espectadores ("McLovin" y "John Cena") valoran la película "Inception" desp
 
 ## 7. Modelo relacional en 3FN
 
-Notación: las claves primarias se indican en **negrita** y las claves foráneas en *cursiva*. Todos los atributos son obligatorios (NOT NULL) salvo que se indique lo contrario.
+El modelo conceptual se ha transformado en el siguiente modelo relacional (`!` clave primaria, `#` atributo o conjunto de atributos únicos, `@` clave foránea):
 
-| Relación | Atributos | Restricciones |
-| :--- | :--- | :--- |
-| **Usuarios** | **id**, email, password, nombre, apellido, fechaNacimiento, rol | email único; rol ∈ {ESPECTADOR, ADMINISTRADOR} |
-| **Peliculas** | **id**, titulo, argumento, duracion, clasificacionEdad | duracion > 0; clasificacionEdad ∈ {TP, +7, +12, +16, +18} |
-| **PeliculasGeneros** | ***peliculaId***, **genero** | *peliculaId* → Peliculas; genero ∈ {Acción, Comedia, Drama, Ciencia ficción, Terror, Animación} |
-| **Artistas** | **id**, nombre, apellido, nacionalidad | |
-| **Participaciones** | ***peliculaId***, ***artistaId*** | *peliculaId* → Peliculas; *artistaId* → Artistas |
-| **Salas** | **id**, numero, capacidad, tipoPantalla | numero único; capacidad > 0 |
-| **Butacas** | **id**, *salaId*, fila, numero | *salaId* → Salas; (salaId, fila, numero) único; numero > 0 |
-| **Sesiones** | **id**, *peliculaId*, *salaId*, fechaHora, precio | *peliculaId* → Peliculas; *salaId* → Salas; precio ≥ 0 |
-| **Reservas** | **id**, codigo, *usuarioId*, *sesionId*, fechaCompra, estado | *usuarioId* → Usuarios; *sesionId* → Sesiones; codigo único; estado ∈ {Pendiente, Pagada, Cancelada} |
-| **ReservaButacas** | ***reservaId***, ***butacaId*** | *reservaId* → Reservas; *butacaId* → Butacas |
-| **Valoraciones** | **id**, *usuarioId*, *peliculaId*, puntuacion, comentario, fecha | *usuarioId* → Usuarios; *peliculaId* → Peliculas; (usuarioId, peliculaId) único; puntuacion entera entre 0 y 5; comentario admite nulos |
+```Javascript
+Usuario(!id, #email, contraseña, nombre, apellido, fechaNacimiento)
+Espectador(!id, #@usuarioId)
+Administrador(!id, #@usuarioId)
+Pelicula(!id, titulo, argumento, duracion, clasificacionEdad)
+Artista(!id, nombre, apellido, nacionalidad)
+Sala(!id, #numero, capacidad, tipoPantalla)
+Butaca(!id, #(@salaId, fila, numero))
+Sesion(!id, @peliculaId, @salaId, fechaHora, precio)
+Reserva(!id, #codigoReserva, fechaCompra, estado, @espectadorId, @sesionId)
+Valoracion(!id, #(@espectadorId, @peliculaId), puntuacion, comentario, fecha)
+PeliculaGenero(!id, #(@peliculaId, genero))
+Participacion(!id, #(@peliculaId, @artistaId))
+ReservaButaca(!id, #(@reservaId, @butacaId))
+```
 
-Correspondencia con el modelo conceptual:
+y las siguientes restricciones en lenguaje natural:
 
-- Las asociaciones muchos a muchos generan relaciones propias: **PeliculasGeneros** (atributo multivaluado `genero [1..*]`), **Participaciones** (participa) y **ReservaButacas** (incluye).
-- Las asociaciones uno a muchos se transforman en claves foráneas en el lado «muchos»: *salaId* en Butacas (contiene) y Sesiones (alberga), *peliculaId* en Sesiones (tiene) y Valoraciones (recibe), *sesionId* en Reservas (correspondeA) y *usuarioId* en Reservas (hace) y Valoraciones (escribe).
-- Los atributos derivados no se almacenan, sino que se calculan con funciones: `Pelicula./notaMedia` → `fn_nota_media`, `Reserva./precio` → `fn_precio_reserva` y `Sesion./butacasDisponibles` → `fn_butacas_disponibles`.
-- Cambios de nombre respecto al modelo conceptual: `contraseña` → `password` y `codigoReserva` → `codigo`.
+1. La fecha de nacimiento de un usuario no puede ser futura.
+1. Un usuario no puede ser a la vez espectador y administrador.
+1. La duración de una película debe ser mayor que 0.
+1. La clasificación por edad de una película solo puede ser TP, +7, +12, +16 o +18.
+1. El género de una película solo puede ser ACCION, COMEDIA, DRAMA, CIENCIA_FICCION, TERROR o ANIMACION.
+1. Una película debe tener al menos un género y al menos un artista.
+1. La capacidad de una sala debe ser mayor que 0 y una sala no puede tener más butacas que su capacidad (RN-006).
+1. La fila y el número de una butaca deben ser mayores que 0.
+1. El precio de una sesión no puede ser negativo.
+1. En una sala no puede haber dos sesiones al mismo tiempo, contando la duración de la película y 15 minutos de limpieza (RN-001).
+1. Una película no puede tener más de 4 sesiones en el mismo día (RN-002).
+1. El estado de una reserva solo puede ser PENDIENTE, PAGADA o CANCELADA.
+1. Una reserva debe incluir al menos una butaca, de la sala de su sesión y que no esté en otra reserva no cancelada de la misma sesión (RN-009).
+1. Solo se puede reservar en sesiones que no han empezado (RN-009) y cancelar con al menos 2 horas de antelación (RN-003).
+1. No se puede eliminar una sesión con reservas pendientes o pagadas (RN-007), ni una película o sala con sesiones programadas (RN-008).
+1. La puntuación de una valoración debe ser un número entero entre 0 y 5 (RN-005). El comentario es opcional.
+
+Los atributos derivados del modelo conceptual no se almacenan, sino que se calculan con funciones: `Pelicula./notaMedia` con `calcular_nota_media`, `Reserva./precio` con `calcular_precio_reserva` (aplicando el descuento de grupo de RN-004) y `Sesion./butacasDisponibles` con `calcular_butacas_disponibles`. Los enumerados `Genero`, `EstadoReserva` y `ClasificacionEdad` se transforman en atributos con una restricción `CHECK (... IN (...))`, y el atributo multivaluado `genero [1..*]` en la relación PeliculaGenero.
+
+Nótese que se ha optado por trasladar cada elemento de la generalización en una relación.
 
 ### 7.1. Justificación de la estrategia de transformación de jerarquías
 
-El modelo conceptual contiene la jerarquía **Usuario → Espectador | Administrador** (disjunta y total, RI-001). Se ha transformado en **una única relación `Usuarios` con un atributo discriminador `rol`** (estrategia de «tabla única»), porque:
+El modelo conceptual contiene la jerarquía **Usuario → Espectador | Administrador** (disjunta y completa, RI-001). Se ha transformado con la estrategia de **una relación por cada clase**: `Usuario` guarda los atributos comunes y `Espectador` y `Administrador` guardan una clave foránea `usuarioId` hacia `Usuario`, porque:
 
-- Las subclases **no tienen atributos propios**; dos tablas adicionales solo contendrían la clave.
-- Aunque en el modelo conceptual las asociaciones (hace y escribe) parten de la subclase Espectador, al aplicar la estrategia de tabla única toda la jerarquía se consolida en Usuarios, por lo que Reservas.usuarioId y Valoraciones.usuarioId pueden referenciar directamente a Usuarios(id) mediante claves foráneas simples sin necesidad de joins adicionales.
-- La disjunción y la totalidad se garantizan con el dominio de `rol` (`ENUM`, `NOT NULL`).
-- Que **solo los espectadores** reserven y valoren se verifica con los triggers `trg_reservas_bi` y `trg_valoraciones_bi`.
+- Se respeta el modelo conceptual: las asociaciones **hace** y **escribe** parten de la subclase Espectador, por lo que `Reserva` y `Valoracion` referencian a `Espectador`. Así la propia clave foránea impide que un administrador haga reservas o valoraciones, sin necesidad de triggers.
+- Si en el futuro alguna subclase tuviera atributos propios, se añadirían a su relación sin modificar `Usuario`.
+- `usuarioId` es único en cada subclase, de modo que un usuario solo puede aparecer una vez como espectador y una vez como administrador.
+- La **disjunción** se garantiza con los triggers `espectador_no_administrador` y `administrador_no_espectador`, que impiden que un mismo usuario esté en las dos subclases.
+- La **completitud** (todo usuario es espectador o administrador) se garantiza al dar de alta los usuarios: el procedimiento `registrar_espectador` inserta en `Usuario` y en `Espectador` dentro de una misma transacción.
 
 ## 8. Matriz de trazabilidad MC/SQL
 
-- Matriz de trazabilidad entre los elementos del modelo conceptual y las reglas de negocio, y los elementos del modelo tecnológico (tablas, restricciones, triggers y funciones SQL).
+- Matriz de trazabilidad entre los elementos del modelo conceptual y las reglas de negocio, y los elementos del modelo tecnológico (tablas, restricciones, triggers, funciones y procedimientos SQL).
 
 | | Usuario | Película | Artista | Sala | Butaca | Sesión | Reserva | Valoración | RN-001 | RN-002 | RN-003 | RN-004 | RN-005 | RN-006 | RN-007 | RN-008 | RN-009 |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **TABLA-01 Usuarios** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-02 Peliculas** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-03 PeliculasGeneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-04 Artistas** |  |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-05 Participaciones** |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-02 Espectadores** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-03 Administradores** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-04 Peliculas** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-05 Artistas** |  |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | **TABLA-06 Salas** |  |  |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | **TABLA-07 Butacas** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |
 | **TABLA-08 Sesiones** |  | X |  | X |  | X |  |  |  |  |  |  |  |  |  |  |  |
 | **TABLA-09 Reservas** | X |  |  |  |  | X | X |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-10 ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
-| **TABLA-11 Valoraciones** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
-| **CONST-01 UNIQUE Usuarios.email + CHECK formato email** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **CONST-02 CHECK Peliculas.duracion > 0; ENUM clasificación y géneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-10 Valoraciones** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
+| **TABLA-11 PeliculasGeneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-12 Participaciones** |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TABLA-13 ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
+| **CONST-01 UNIQUE Usuarios.email; UNIQUE usuarioId en Espectadores y Administradores** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-02 CHECK Peliculas.duracion > 0; CHECK clasificación y géneros** |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | **CONST-03 UNIQUE Salas.numero; CHECK Salas.capacidad > 0** |  |  |  | X |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **CONST-04 UNIQUE Butacas(salaId, fila, numero); CHECK Butacas.numero > 0** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |
+| **CONST-04 UNIQUE Butacas(salaId, fila, numero); CHECK Butacas.fila > 0 y numero > 0** |  |  |  | X | X |  |  |  |  |  |  |  |  |  |  |  |  |
 | **CONST-05 CHECK Sesiones.precio >= 0** |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |  |  |
-| **CONST-06 UNIQUE Reservas.codigo; ENUM estado** |  |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |  |
-| **CONST-07 PK compuesta ReservaButacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
-| **CONST-08 CHECK Valoraciones.puntuacion BETWEEN 0 AND 5** |  |  |  |  |  |  |  | X |  |  |  |  | X |  |  |  |  |
-| **CONST-09 UNIQUE Valoraciones(usuarioId, peliculaId)** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
+| **CONST-06 UNIQUE Reservas.codigoReserva; CHECK estado** |  |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |  |
+| **CONST-07 UNIQUE ReservaButacas(reservaId, butacaId)** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
+| **CONST-08 CHECK Valoraciones.puntuacion entre 0 y 5** |  |  |  |  |  |  |  | X |  |  |  |  | X |  |  |  |  |
+| **CONST-09 UNIQUE Valoraciones(espectadorId, peliculaId)** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
 | **CONST-10 FK Sesiones → Peliculas / Salas ON DELETE RESTRICT** |  | X |  | X |  | X |  |  |  |  |  |  |  |  |  | X |  |
-| **TRIG-01 trg_usuarios_bi / bu (fecha de nacimiento no futura)** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| **TRIG-02 trg_butacas_bi / trg_salas_bu (aforo)** |  |  |  | X | X |  |  |  |  |  |  |  |  | X |  |  |  |
-| **TRIG-03 trg_sesiones_bi / bu → sp_validar_sesion** |  | X |  | X |  | X |  |  | X | X |  |  |  |  |  |  |  |
-| **TRIG-04 trg_sesiones_bu / bd (sesiones con reservas activas)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  | X |  |  |
-| **TRIG-05 trg_reservas_bi (espectador, sesión futura, estado inicial)** | X |  |  |  |  | X | X |  |  |  |  |  |  |  |  |  | X |
-| **TRIG-06 trg_reservas_bu (transiciones de estado y antelación)** |  |  |  |  |  | X | X |  |  |  | X |  |  |  |  |  |  |
-| **TRIG-07 trg_reservabutacas_bi (butaca de la sala y no ocupada)** |  |  |  | X | X | X | X |  |  |  |  |  |  |  |  |  | X |
-| **TRIG-08 trg_reservabutacas_bu / bd (butacas inmutables)** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
-| **TRIG-09 trg_valoraciones_bi (solo espectadores)** | X |  |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
-| **FN-01 fn_precio_reserva (descuento de grupo)** |  |  |  |  | X | X | X |  |  |  |  | X |  |  |  |  |  |
+| **CONST-11 FK Reservas y Valoraciones → Espectadores (solo los espectadores reservan y valoran)** | X |  |  |  |  |  | X | X |  |  |  |  |  |  |  |  |  |
+| **TRIG-01 usuario_fecha_nacimiento (fecha de nacimiento no futura)** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TRIG-02 espectador_no_administrador / administrador_no_espectador (jerarquía disjunta)** | X |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| **TRIG-03 reserva_sin_butacas** |  |  |  |  | X |  | X |  |  |  |  |  |  |  |  |  |  |
+| **TRIG-04 validar_nueva_sesion / validar_modificacion_sesion → validar_sesion** |  | X |  | X |  | X |  |  | X | X |  |  |  |  |  |  |  |
+| **TRIG-05 validar_cambio_estado_reserva (transiciones de estado y antelación)** |  |  |  |  |  | X | X |  |  |  | X |  |  |  |  |  |  |
+| **TRIG-06 aforo_sala_butacas / aforo_sala_capacidad** |  |  |  | X | X |  |  |  |  |  |  |  |  | X |  |  |  |
+| **TRIG-07 sesion_con_reservas_activas** |  |  |  |  |  | X | X |  |  |  |  |  |  |  | X |  |  |
+| **TRIG-08 validar_nueva_reserva (sesión futura, estado inicial)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  |  |  | X |
+| **TRIG-09 validar_butaca_reserva (butaca de la sala y no ocupada)** |  |  |  | X | X | X | X |  |  |  |  |  |  |  |  |  | X |
+| **FN-01 calcular_precio_reserva (descuento de grupo)** |  |  |  |  | X | X | X |  |  |  |  | X |  |  |  |  |  |
+| **PROC-01 eliminar_sesion (sesiones con reservas activas)** |  |  |  |  |  | X | X |  |  |  |  |  |  |  | X |  |  |
+| **PROC-02 eliminar_pelicula / eliminar_sala (sesiones programadas)** |  | X |  | X |  | X |  |  |  |  |  |  |  |  |  | X |  |
+| **PROC-03 crear_valoracion (una valoración por película)** | X | X |  |  |  |  |  | X |  |  |  |  |  |  |  |  |  |
 
 ## 9. Scripts
 
@@ -425,7 +450,7 @@ El modelo conceptual contiene la jerarquía **Usuario → Espectador | Administr
 | [4.scripts_triggers.sql](4.scripts_triggers.sql) | Creación de triggers |
 | [5.script_poblado_tablas.sql](5.script_poblado_tablas.sql) | Inserción de datos de prueba |
 
-Los scripts deben ejecutarse en este orden en un servidor MariaDB.
+Antes de ejecutarlos hay que crear una base de datos vacía (por ejemplo, `cine`) y seleccionarla. Los scripts deben ejecutarse en este orden en un servidor MariaDB.
 
 -- fin entregable 3 --
 

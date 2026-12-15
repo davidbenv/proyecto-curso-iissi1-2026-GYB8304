@@ -1,173 +1,246 @@
-USE cine;
-
-DROP PROCEDURE IF EXISTS sp_informe_ocupacion;
-DROP PROCEDURE IF EXISTS sp_informe_ingresos;
+DROP PROCEDURE IF EXISTS informe_ocupacion_sesiones;
+DROP PROCEDURE IF EXISTS informe_ingresos_peliculas;
 
 DELIMITER //
 
--- Cursor 1: ocupación de las sesiones futuras
-CREATE PROCEDURE sp_informe_ocupacion()
+-- RF-01: Cursor que recorre las sesiones futuras y calcula su ocupación
+CREATE PROCEDURE informe_ocupacion_sesiones()
 BEGIN
-  DECLARE v_fin     INT DEFAULT 0;
-  DECLARE v_sesion  INT UNSIGNED;
-  DECLARE v_total   INT;
-  DECLARE v_libres  INT;
+    DECLARE v_fin BOOLEAN DEFAULT FALSE;
+    DECLARE v_sesionId INT;
+    DECLARE v_titulo VARCHAR(255);
+    DECLARE v_sala INT;
+    DECLARE v_fechaHora DATETIME;
+    DECLARE v_totalButacas INT;
+    DECLARE v_butacasLibres INT;
 
-  DECLARE c_sesiones CURSOR FOR
-    SELECT s.id,
-           (SELECT COUNT(*) FROM Butacas b WHERE b.salaId = s.salaId)
-      FROM Sesiones s
-     WHERE s.fechaHora > NOW();
-  DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fin = 1;
+    DECLARE cursorSesiones CURSOR FOR
+        SELECT s.id, p.titulo, sa.numero, s.fechaHora
+        FROM Sesiones s
+        JOIN Peliculas p ON s.peliculaId = p.id
+        JOIN Salas sa ON s.salaId = sa.id
+        WHERE s.fechaHora > NOW()
+        ORDER BY s.fechaHora;
 
-  DROP TEMPORARY TABLE IF EXISTS tmp_ocupacion;
-  CREATE TEMPORARY TABLE tmp_ocupacion (
-    sesionId       INT UNSIGNED,
-    titulo         VARCHAR(150),
-    sala           SMALLINT UNSIGNED,
-    fechaHora      DATETIME,
-    butacasTotales INT,
-    butacasLibres  INT,
-    ocupacionPct   DECIMAL(5,2)
-  );
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fin = TRUE;
 
-  OPEN c_sesiones;
-  bucle: LOOP
-    FETCH c_sesiones INTO v_sesion, v_total;
-    IF v_fin = 1 THEN
-      LEAVE bucle;
-    END IF;
+    -- Tabla temporal con el resultado
+    DROP TEMPORARY TABLE IF EXISTS InformeOcupacion;
+    CREATE TEMPORARY TABLE InformeOcupacion (
+        sesionId INT,
+        titulo VARCHAR(255),
+        sala INT,
+        fechaHora DATETIME,
+        butacasTotales INT,
+        butacasLibres INT,
+        porcentajeOcupacion DECIMAL(10, 2)
+    );
 
-    SET v_libres = fn_butacas_disponibles(v_sesion);
+    OPEN cursorSesiones;
 
-    INSERT INTO tmp_ocupacion
-    SELECT s.id, p.titulo, sa.numero, s.fechaHora, v_total, v_libres,
-           ROUND(100 * (v_total - v_libres) / v_total, 2)
-      FROM Sesiones s
-      JOIN Peliculas p ON p.id = s.peliculaId
-      JOIN Salas sa    ON sa.id = s.salaId
-     WHERE s.id = v_sesion;
-  END LOOP;
-  CLOSE c_sesiones;
+    bucle: LOOP
+        FETCH cursorSesiones INTO v_sesionId, v_titulo, v_sala, v_fechaHora;
+        IF v_fin THEN
+            LEAVE bucle;
+        END IF;
 
-  SELECT * FROM tmp_ocupacion ORDER BY fechaHora;
-  DROP TEMPORARY TABLE tmp_ocupacion;
+        -- Obtener el número de butacas de la sala
+        SELECT COUNT(*) INTO v_totalButacas
+        FROM Butacas b
+        JOIN Sesiones s ON b.salaId = s.salaId
+        WHERE s.id = v_sesionId;
+
+        SET v_butacasLibres = calcular_butacas_disponibles(v_sesionId);
+
+        INSERT INTO InformeOcupacion
+        VALUES (v_sesionId, v_titulo, v_sala, v_fechaHora, v_totalButacas, v_butacasLibres,
+                (v_totalButacas - v_butacasLibres) * 100 / v_totalButacas);
+    END LOOP;
+
+    CLOSE cursorSesiones;
+
+    SELECT * FROM InformeOcupacion;
 END//
 
--- Cursor 2: ingresos por película (reservas Pagadas, con RN-04 aplicada)
-CREATE PROCEDURE sp_informe_ingresos()
+-- RF-07 y RN-004: Cursor que recorre las películas y calcula las entradas vendidas y los ingresos
+-- (solo reservas pagadas; el precio se calcula con calcular_precio_reserva)
+CREATE PROCEDURE informe_ingresos_peliculas()
 BEGIN
-  DECLARE v_fin       INT DEFAULT 0;
-  DECLARE v_pelicula  INT UNSIGNED;
-  DECLARE v_titulo    VARCHAR(150);
-  DECLARE v_ingresos  DECIMAL(10,2);
-  DECLARE v_entradas  INT;
+    DECLARE v_fin BOOLEAN DEFAULT FALSE;
+    DECLARE v_peliculaId INT;
+    DECLARE v_titulo VARCHAR(255);
+    DECLARE v_entradas INT;
+    DECLARE v_ingresos DECIMAL(10, 2);
 
-  DECLARE c_peliculas CURSOR FOR SELECT id, titulo FROM Peliculas ORDER BY titulo;
-  DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fin = 1;
+    DECLARE cursorPeliculas CURSOR FOR
+        SELECT id, titulo
+        FROM Peliculas;
 
-  DROP TEMPORARY TABLE IF EXISTS tmp_ingresos;
-  CREATE TEMPORARY TABLE tmp_ingresos (
-    peliculaId INT UNSIGNED,
-    titulo     VARCHAR(150),
-    entradas   INT,
-    ingresos   DECIMAL(10,2)
-  );
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fin = TRUE;
 
-  OPEN c_peliculas;
-  bucle: LOOP
-    FETCH c_peliculas INTO v_pelicula, v_titulo;
-    IF v_fin = 1 THEN
-      LEAVE bucle;
-    END IF;
+    -- Tabla temporal con el resultado
+    DROP TEMPORARY TABLE IF EXISTS InformeIngresos;
+    CREATE TEMPORARY TABLE InformeIngresos (
+        titulo VARCHAR(255),
+        entradas INT,
+        ingresos DECIMAL(10, 2)
+    );
 
-    SELECT IFNULL(SUM(fn_precio_reserva(r.id)), 0)
-      INTO v_ingresos
-      FROM Reservas r JOIN Sesiones s ON s.id = r.sesionId
-     WHERE s.peliculaId = v_pelicula AND r.estado = 'Pagada';
+    OPEN cursorPeliculas;
 
-    SELECT COUNT(*)
-      INTO v_entradas
-      FROM ReservaButacas rb
-      JOIN Reservas r ON r.id = rb.reservaId
-      JOIN Sesiones s ON s.id = r.sesionId
-     WHERE s.peliculaId = v_pelicula AND r.estado = 'Pagada';
+    bucle: LOOP
+        FETCH cursorPeliculas INTO v_peliculaId, v_titulo;
+        IF v_fin THEN
+            LEAVE bucle;
+        END IF;
 
-    INSERT INTO tmp_ingresos VALUES (v_pelicula, v_titulo, v_entradas, v_ingresos);
-  END LOOP;
-  CLOSE c_peliculas;
+        -- Contar las entradas vendidas
+        SELECT COUNT(*) INTO v_entradas
+        FROM ReservaButacas rb
+        JOIN Reservas r ON rb.reservaId = r.id
+        JOIN Sesiones s ON r.sesionId = s.id
+        WHERE s.peliculaId = v_peliculaId
+        AND r.estado = 'PAGADA';
 
-  SELECT * FROM tmp_ingresos ORDER BY ingresos DESC;
-  DROP TEMPORARY TABLE tmp_ingresos;
+        -- Sumar los ingresos
+        SELECT COALESCE(SUM(calcular_precio_reserva(r.id)), 0) INTO v_ingresos
+        FROM Reservas r
+        JOIN Sesiones s ON r.sesionId = s.id
+        WHERE s.peliculaId = v_peliculaId
+        AND r.estado = 'PAGADA';
+
+        INSERT INTO InformeIngresos
+        VALUES (v_titulo, v_entradas, v_ingresos);
+    END LOOP;
+
+    CLOSE cursorPeliculas;
+
+    SELECT * FROM InformeIngresos ORDER BY ingresos DESC;
 END//
 
 DELIMITER ;
 
--- LISTADOS DE CONSULTAS
+-- RF-01: Vista de la cartelera (sesiones futuras con su fecha, sala, precio y butacas disponibles)
+CREATE OR REPLACE VIEW VistaCartelera AS
+SELECT
+    s.id AS sesionId,
+    p.titulo AS pelicula,
+    s.fechaHora,
+    sa.numero AS sala,
+    sa.tipoPantalla,
+    s.precio,
+    calcular_butacas_disponibles(s.id) AS butacasDisponibles
+FROM
+    Sesiones s
+JOIN
+    Peliculas p ON s.peliculaId = p.id
+JOIN
+    Salas sa ON s.salaId = sa.id
+WHERE
+    s.fechaHora > NOW();
 
--- RF-01 / RF-02: cartelera = sesiones futuras con fecha, sala, precio
--- y número de butacas disponibles.
-SELECT s.id AS sesion, p.titulo, s.fechaHora, sa.numero AS sala,
-       sa.tipoPantalla, s.precio, fn_butacas_disponibles(s.id) AS butacasLibres
-  FROM Sesiones s
-  JOIN Peliculas p ON p.id = s.peliculaId
-  JOIN Salas sa    ON sa.id = s.salaId
- WHERE s.fechaHora > NOW()
- ORDER BY s.fechaHora;
+-- RF-07: Vista de las reservas de los espectadores (código, película, fecha, estado, butacas y precio total)
+CREATE OR REPLACE VIEW VistaReservas AS
+SELECT
+    r.id AS reservaId,
+    u.email AS emailEspectador,
+    r.codigoReserva,
+    p.titulo AS pelicula,
+    s.fechaHora,
+    r.estado,
+    COUNT(rb.id) AS numeroButacas,
+    calcular_precio_reserva(r.id) AS precioTotal
+FROM
+    Reservas r
+JOIN
+    Espectadores e ON r.espectadorId = e.id
+JOIN
+    Usuarios u ON e.usuarioId = u.id
+JOIN
+    Sesiones s ON r.sesionId = s.id
+JOIN
+    Peliculas p ON s.peliculaId = p.id
+LEFT JOIN
+    ReservaButacas rb ON r.id = rb.reservaId
+GROUP BY
+    r.id, u.email, r.codigoReserva, p.titulo, s.fechaHora, r.estado;
 
--- RF-01: sesiones futuras de una película concreta (cambiar el título)
-SELECT s.id AS sesion, s.fechaHora, sa.numero AS sala, s.precio,
-       fn_butacas_disponibles(s.id) AS butacasLibres
-  FROM Sesiones s
-  JOIN Peliculas p ON p.id = s.peliculaId
-  JOIN Salas sa    ON sa.id = s.salaId
- WHERE p.titulo = 'Inception' AND s.fechaHora > NOW()
- ORDER BY s.fechaHora;
+-- RF-01: Sesiones futuras de una película
+SELECT * FROM VistaCartelera
+WHERE pelicula = 'Inception'
+ORDER BY fechaHora;
 
--- RF-01: mapa de butacas de una sesión (fila, número y si está libre)
--- Cambiar @sesion_consulta por el id de la sesión deseada.
-SET @sesion_consulta = 1;
-SELECT b.fila, b.numero,
-       IF(b.id IN (SELECT rb.butacaId
-                     FROM ReservaButacas rb JOIN Reservas r ON r.id = rb.reservaId
-                    WHERE r.sesionId = @sesion_consulta AND r.estado <> 'Cancelada'),
-          'Ocupada', 'Libre') AS estado
-  FROM Butacas b
-  JOIN Sesiones s ON s.salaId = b.salaId
- WHERE s.id = @sesion_consulta
- ORDER BY b.fila, b.numero;
+-- RF-01: Fila y número de las butacas libres de una sesión
+SELECT b.fila, b.numero
+FROM Butacas b
+JOIN Sesiones s ON b.salaId = s.salaId
+WHERE s.id = 1
+AND b.id NOT IN (
+    SELECT rb.butacaId
+    FROM ReservaButacas rb
+    JOIN Reservas r ON rb.reservaId = r.id
+    WHERE r.sesionId = 1
+    AND r.estado <> 'CANCELADA'
+)
+ORDER BY b.fila, b.numero;
 
--- RF-08: historial de reservas de un espectador con su precio calculado
-SELECT r.codigo, p.titulo, s.fechaHora, r.estado, r.fechaCompra,
-       COUNT(rb.butacaId) AS butacas, fn_precio_reserva(r.id) AS precioTotal
-  FROM Reservas r
-  JOIN Usuarios u        ON u.id = r.usuarioId
-  JOIN Sesiones s        ON s.id = r.sesionId
-  JOIN Peliculas p       ON p.id = s.peliculaId
-  JOIN ReservaButacas rb ON rb.reservaId = r.id
- WHERE u.email = 'mclovin@correo.es'
- GROUP BY r.id, r.codigo, p.titulo, s.fechaHora, r.estado, r.fechaCompra
- ORDER BY r.fechaCompra DESC;
+-- RF-04: Catálogo de películas con sus géneros, artistas y nota media
+SELECT
+    p.titulo,
+    p.argumento,
+    p.duracion,
+    p.clasificacionEdad,
+    (SELECT GROUP_CONCAT(pg.genero SEPARATOR ', ')
+     FROM PeliculasGeneros pg
+     WHERE pg.peliculaId = p.id) AS generos,
+    (SELECT GROUP_CONCAT(CONCAT(a.nombre, ' ', a.apellido) SEPARATOR ', ')
+     FROM Participaciones pa
+     JOIN Artistas a ON pa.artistaId = a.id
+     WHERE pa.peliculaId = p.id) AS artistas,
+    calcular_nota_media(p.id) AS notaMedia
+FROM Peliculas p
+ORDER BY p.titulo;
 
--- RI-02 / RI-03: ficha de películas (géneros, reparto y nota media)
-SELECT p.id, p.titulo, p.duracion, p.clasificacionEdad,
-       (SELECT GROUP_CONCAT(g.genero SEPARATOR ', ')
-          FROM PeliculasGeneros g WHERE g.peliculaId = p.id) AS generos,
-       (SELECT GROUP_CONCAT(CONCAT(a.nombre, ' ', a.apellido) SEPARATOR ', ')
-          FROM Participaciones pa JOIN Artistas a ON a.id = pa.artistaId
-         WHERE pa.peliculaId = p.id) AS reparto,
-       fn_nota_media(p.id) AS notaMedia
-  FROM Peliculas p
- ORDER BY p.titulo;
+-- RF-07: Reservas de un espectador
+SELECT codigoReserva, pelicula, fechaHora, estado, numeroButacas, precioTotal
+FROM VistaReservas
+WHERE emailEspectador = 'mclovin@gmail.com'
+ORDER BY fechaHora;
 
--- Películas mejor valoradas (solo las que tienen valoraciones)
-SELECT p.titulo, fn_nota_media(p.id) AS notaMedia, COUNT(v.id) AS valoraciones
-  FROM Peliculas p JOIN Valoraciones v ON v.peliculaId = p.id
- GROUP BY p.id, p.titulo
- ORDER BY notaMedia DESC, valoraciones DESC;
+-- RF-07: Butacas (fila y número) de una reserva
+SELECT b.fila, b.numero
+FROM ReservaButacas rb
+JOIN Butacas b ON rb.butacaId = b.id
+JOIN Reservas r ON rb.reservaId = r.id
+WHERE r.codigoReserva = 'RES-00001'
+ORDER BY b.fila, b.numero;
 
--- Películas de un género
-SELECT p.titulo
-  FROM Peliculas p JOIN PeliculasGeneros g ON g.peliculaId = p.id
- WHERE g.genero = 'Ciencia ficción'
- ORDER BY p.titulo;
+-- RF-10: Salas con su capacidad, tipo de pantalla, número de filas y de butacas
+SELECT
+    sa.numero,
+    sa.capacidad,
+    sa.tipoPantalla,
+    COUNT(DISTINCT b.fila) AS filas,
+    COUNT(b.id) AS butacas
+FROM Salas sa
+LEFT JOIN Butacas b ON sa.id = b.salaId
+GROUP BY sa.id, sa.numero, sa.capacidad, sa.tipoPantalla
+ORDER BY sa.numero;
+
+-- RF-13: Valoraciones de una película con su puntuación, comentario y fecha
+SELECT u.nombre, v.puntuacion, v.comentario, v.fecha
+FROM Valoraciones v
+JOIN Espectadores e ON v.espectadorId = e.id
+JOIN Usuarios u ON e.usuarioId = u.id
+JOIN Peliculas p ON v.peliculaId = p.id
+WHERE p.titulo = 'Inception'
+ORDER BY v.fecha DESC;
+
+-- RF-13: Nota media de una película
+SELECT titulo, calcular_nota_media(id) AS notaMedia
+FROM Peliculas
+WHERE titulo = 'Inception';
+
+-- Llamadas a los procedimientos con cursores
+CALL informe_ocupacion_sesiones();
+CALL informe_ingresos_peliculas();
